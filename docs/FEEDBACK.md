@@ -1,64 +1,64 @@
-# Fikr-mulohaza kanalini sozlash
+# Setting up the feedback channel
 
-Ilovadagi "Fikr va takliflar" ekrani ikkita kanal bilan ishlaydi:
+The "Feedback" screen in the app works with two channels:
 
-| Kanal | Qanday ishlaydi | Sozlanmasa |
+| Channel | How it works | If not configured |
 |---|---|---|
-| Telegram bot | Xabar to'g'ridan-to'g'ri Bot API orqali sizning chatingizga tushadi | "YUBORISH" tugmasi umuman ko'rinmaydi |
-| E-mail | Qurilmadagi pochta ilovasi tayyor xat bilan ochiladi | "E-mail orqali yuborish" tugmasi ko'rinmaydi |
+| Telegram bot | The message goes straight to your chat through the Bot API | The "SEND" button is not shown at all |
+| E-mail | The mail app on the device opens with the message ready | The "Send by e-mail" button is not shown |
 
-Ikkala sozlama ham `local.properties` faylida turadi. Bu fayl `.gitignore` da,
-shuning uchun bot tokeni git ga tushmaydi.
+Both settings live in `local.properties`. That file is in `.gitignore`, so the
+bot token never ends up in git.
 
 ```properties
 telegram.botToken=1234567890:AAE...
 telegram.chatId=-1002345678901
-support.email=sizning@pochtangiz.com
+support.email=your@mail.com
 ```
 
-O'zgartirgandan keyin Gradle sync (yoki `gradlew :app:assembleDebug`) qiling —
-qiymatlar `BuildConfig` ga qayta yoziladi.
+After changing it, run a Gradle sync (or `gradlew :app:assembleDebug`) — the
+values are written into `BuildConfig` again.
 
 ---
 
-## 1. Telegram botni yaratish
+## 1. Creating the Telegram bot
 
-1. Telegram da **@BotFather** ni oching va `/newbot` deb yozing.
-2. Bot nomini so'raydi — masalan `Photon Feedback`.
-3. Username so'raydi — `bot` bilan tugashi shart, masalan `photon_feedback_bot`.
-4. BotFather token beradi:
-   `1234567890:AAEhBOweik6ad9r_QXCUMcAsdfghjkl` — shuni `telegram.botToken` ga qo'ying.
+1. Open **@BotFather** in Telegram and send `/newbot`.
+2. It asks for a name — `Photon Feedback`, for example.
+3. Then a username — it must end in `bot`, e.g. `photon_feedback_bot`.
+4. BotFather hands you a token:
+   `1234567890:AAEhBOweik6ad9r_QXCUMcAsdfghjkl` — put it in `telegram.botToken`.
 
-Token — parol bilan teng. Uni hech qayerga (GitHub, skrinshot, chat) chiqarmang.
-Sizib ketsa BotFather da `/revoke` qilib yangisini oling.
+The token is as good as a password. Keep it out of GitHub, screenshots and
+chats. If it leaks, run `/revoke` in BotFather and take a new one.
 
-## 2. Chat ID ni topish
+## 2. Finding the chat id
 
-Xabarlar qayerga tushishini tanlang.
+Decide where the messages should land.
 
-### A variant — shaxsiy chat (eng oson)
+### Option A — a direct chat (simplest)
 
-1. Botingizni oching va **Start** bosing (yoki `/start` yozing).
-   Bu majburiy: bot o'zi birinchi bo'lib yoza olmaydi.
-2. Brauzerda oching:
+1. Open your bot and press **Start** (or send `/start`).
+   This is required: a bot cannot write to you first.
+2. Open this in a browser:
    `https://api.telegram.org/bot<TOKEN>/getUpdates`
-3. Javobdagi `"chat":{"id":123456789,...}` — shu raqam sizning chat id ingiz.
+3. In the response, `"chat":{"id":123456789,...}` — that number is your chat id.
 
-### B variant — yopiq guruh (jamoa bilan o'qish uchun, tavsiya qilinadi)
+### Option B — a private group (recommended for reading as a team)
 
-1. Yangi guruh oching, botni a'zo qilib qo'shing.
-2. Guruhga ixtiyoriy xabar yozing.
-3. Yana `https://api.telegram.org/bot<TOKEN>/getUpdates` ni oching.
-4. `"chat":{"id":-1001234567890,"type":"supergroup"}` — minus bilan boshlangan
-   raqamni to'liq (minusi bilan) `telegram.chatId` ga yozing.
+1. Create a group and add the bot as a member.
+2. Post any message in the group.
+3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` again.
+4. `"chat":{"id":-1001234567890,"type":"supergroup"}` — copy the number in full,
+   minus sign included, into `telegram.chatId`.
 
-> `getUpdates` bo'sh `{"ok":true,"result":[]}` qaytarsa — bot hali hech qanday
-> xabar ko'rmagan. Chatga bir marta yozing va sahifani yangilang.
+> If `getUpdates` returns an empty `{"ok":true,"result":[]}`, the bot has not
+> seen a single message yet. Write once in the chat and reload the page.
 
-## 3. Tekshirish
+## 3. Trying it out
 
-Ilovada: **ILOVA HAQIDA → BIZGA YOZING** → mavzuni tanlang, kamida 10 ta belgi
-yozing → **YUBORISH**. Telegram ga shunday xabar tushadi:
+In the app: **ABOUT → WRITE TO US** → pick a topic, write at least 10
+characters → **SEND**. This is what arrives in Telegram:
 
 ```
 📮 Photon · fikr-mulohaza
@@ -74,55 +74,65 @@ uz · v1.0 · samsung SM-S911B / Android 15
 uz · v1.0 · Xiaomi 23021RAA2Y / Android 14
 ```
 
-## Kunlik dayjest
+The message text itself is written in Uzbek in
+`TelegramFeedbackGateway` — it is content for whoever reads the chat, so change
+it there if you want it in another language.
 
-Chat toshib ketmasligi uchun **bir kunlik murojaatlar bitta xabarga yig'iladi**:
+## The daily digest
 
-1. Yangi murojaat kelganda ilova to'plangan matn + yangisini bitta xabar qilib yuboradi.
-2. So'ng oldingi xabarni `deleteMessage` bilan o'chiradi.
+To keep the chat from filling up, **one day of reports is collected into a
+single message**:
 
-Natijada chatda kuniga bitta (eng oxirgi, to'liq) xabar qoladi, lekin har safar
-yangi bildirishnoma keladi. Yig'ma matn qurilmadagi `SharedPreferences` da
-saqlanadi (`FeedbackStorage`).
+1. When a new report arrives, the app sends the collected text plus the new
+   entry as one message.
+2. It then deletes the previous message with `deleteMessage`.
 
-Ikkita holatda eskisi **o'chirilmaydi** va yangi dayjest boshlanadi:
+That leaves one (always up to date) message per day in the chat, while every new
+report still raises a notification. The collected text is kept in
+`SharedPreferences` on the device (`FeedbackStorage`).
 
-- Kun almashganda — kechagi xabar chatda saqlanib qoladi.
-- Matn Telegram chegarasiga (4096 belgi) yaqinlashganda.
+In two cases the old message is **not** deleted and a new digest is started:
 
-> Telegram boti o'z xabarini faqat **48 soat** ichida o'chira oladi va guruhda
-> bunga "Delete messages" huquqi kerak (admin qilib qo'ysangiz bemalol).
-> O'chirish bajarilmasa ham xabar baribir yuboriladi — shunchaki chatda ikkita
-> nusxa qoladi.
+- When the day rolls over — yesterday's message stays in the chat.
+- When the text approaches the Telegram limit (4096 characters).
 
-## Spamdan himoya
+> A Telegram bot can only delete its own message within **48 hours**, and in a
+> group it needs the "Delete messages" right (making it an admin is enough).
+> If the delete fails the report is still sent — the chat simply keeps two copies.
 
-Bitta qurilmadan ketma-ket yuborish orasida **60 soniya** tanaffus bor
-(`FeedbackReport.COOLDOWN_SECONDS`). Tugmada qolgan vaqt sanab turadi
-("KUTING · 42 s"), ekran yopib ochilsa ham hisob davom etadi. Yuborish
-muvaffaqiyatsiz bo'lsa tanaffus boshlanmaydi — foydalanuvchi darhol qayta
-urinishi mumkin.
+Note that the digest is stored per device: "one message per day" holds for one
+user, not globally. If a hundred people write, a hundred separate daily digests
+arrive, each deleting only its own previous message. Merging them all would
+require a server in between.
 
-## Xatolar
+## Spam protection
 
-| Ilovadagi xabar | Sababi |
+Consecutive sends from one device must be **60 seconds** apart
+(`FeedbackReport.COOLDOWN_SECONDS`). The button counts the remaining time down
+("PLEASE WAIT 42 s") and the countdown survives leaving and re-entering the
+screen. A failed send does not start the cooldown — the user can retry
+immediately.
+
+## Errors
+
+| Message in the app | Cause |
 |---|---|
-| "Aloqa yo'q..." | Internet yo'q yoki `api.telegram.org` ga ulanib bo'lmadi |
-| "Yuborib bo'lmadi..." | Token yoki chat id noto'g'ri (Telegram 400/401 qaytardi) |
-| "To'g'ridan-to'g'ri yuborish ishlamayapti..." | `local.properties` da token/chat id bo'sh |
+| "No connection..." | No internet, or `api.telegram.org` could not be reached |
+| "Could not send..." | Wrong token or chat id (Telegram returned 400/401) |
+| "Direct sending is unavailable..." | The token or chat id in `local.properties` is empty |
 
-## Kod qayerda
+## Where the code lives
 
-| Fayl | Vazifasi |
+| File | Role |
 |---|---|
 | `domain/model/Feedback.kt` | `FeedbackTopic`, `FeedbackReport`, `FeedbackResult` |
-| `domain/repository/FeedbackGateway.kt` | Kanal interfeysi |
-| `domain/repository/FeedbackStore.kt` | Oxirgi yuborish vaqti (tanaffus) |
-| `data/local/FeedbackStorage.kt` | Tanaffus va kunlik dayjest holati |
-| `domain/usecase/SendFeedbackUseCase.kt` | Murojaatni yig'ib kanalga uzatadi |
-| `data/remote/TelegramFeedbackGateway.kt` | Bot API ga HTTP so'rov, dayjest va eskisini o'chirish |
-| `presentation/feedback/FeedbackViewModel.kt` | Forma holati va validatsiya |
-| `presentation/feedback/FeedbackScreen.kt` | Ekran va e-mail intent |
+| `domain/repository/FeedbackGateway.kt` | Channel interface |
+| `domain/repository/FeedbackStore.kt` | Last send time (the cooldown) |
+| `data/local/FeedbackStorage.kt` | Cooldown and daily digest state |
+| `domain/usecase/SendFeedbackUseCase.kt` | Builds the report and hands it to the channel |
+| `data/remote/TelegramFeedbackGateway.kt` | HTTP call to the Bot API, digest, deleting the old message |
+| `presentation/feedback/FeedbackViewModel.kt` | Form state and validation |
+| `presentation/feedback/FeedbackScreen.kt` | The screen and the e-mail intent |
 
-Yangi kanal (masalan, o'z serveringiz) qo'shish uchun `FeedbackGateway` ni
-implement qilib, `AppContainer` da almashtirish kifoya — qolgan kod tegilmaydi.
+To add another channel (your own server, say), implement `FeedbackGateway` and
+swap it in `AppContainer` — nothing else has to change.

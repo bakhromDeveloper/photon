@@ -7,8 +7,8 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Ovoz fayllari yoq - to'lqinlar shu yerda sintez qilinadi va WAV bayt
- * massiviga aylantiriladi.
+ * There are no sound files - the waveforms are synthesised here and turned
+ * into WAV bytes.
  */
 object ToneSynthesizer {
 
@@ -29,7 +29,7 @@ object ToneSynthesizer {
         FeedbackCue.FAIL -> tone(durationMs = 620, from = 420f, to = 130f, decay = 3.4f, gain = 0.6f)
     }
 
-    /** Chastotasi [from] dan [to] gacha siljiydigan, eksponensial sonuvchi ohang. */
+    /** Tone sweeping from [from] to [to] with an exponential decay. */
     private fun tone(durationMs: Int, from: Float, to: Float, decay: Float, gain: Float): ShortArray {
         val count = SAMPLE_RATE * durationMs / 1000
         val samples = ShortArray(count)
@@ -45,7 +45,7 @@ object ToneSynthesizer {
         return samples
     }
 
-    /** Bir nechta nota ketma-ket - galaba ohangi. */
+    /** A few notes in a row - the victory jingle. */
     private fun arpeggio(notes: FloatArray, noteMs: Int, gain: Float): ShortArray {
         val perNote = SAMPLE_RATE * noteMs / 1000
         val tail = SAMPLE_RATE * 220 / 1000
@@ -68,7 +68,7 @@ object ToneSynthesizer {
         return samples
     }
 
-    /** Boshlanishdagi chiqillashni yoqotish uchun qisqa kirish. */
+    /** Short fade-in that removes the click at the start. */
     private fun attack(sampleIndex: Int): Double {
         val attackSamples = SAMPLE_RATE * 4 / 1000
         return min(1.0, sampleIndex.toDouble() / attackSamples)
@@ -77,7 +77,7 @@ object ToneSynthesizer {
     private fun clamp(value: Double): Short =
         (value.coerceIn(-1.0, 1.0) * 32767.0).toInt().toShort()
 
-    /** 16-bit mono PCM ni WAV konteyneriga oraydi. */
+    /** Wraps 16-bit mono PCM in a WAV container. */
     private fun wrapAsWav(samples: ShortArray): ByteArray {
         val dataSize = samples.size * 2
         val out = ByteArray(44 + dataSize)

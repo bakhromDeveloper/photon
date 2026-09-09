@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import app.bakhrom.photon.domain.model.AccentId
 import app.bakhrom.photon.domain.model.ThemeId
 
-/** Bitta to'liq palitra: mavzu identifikatorining ekrandagi ko'rinishi. */
+/** One complete palette: what a theme identifier looks like on screen. */
 data class GamePalette(
     val id: ThemeId,
     val bgTop: Color,

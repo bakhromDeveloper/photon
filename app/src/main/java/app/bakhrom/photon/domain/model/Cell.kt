@@ -1,13 +1,13 @@
 package app.bakhrom.photon.domain.model
 
 enum class PieceType {
-    /** Bo'sh katak - nur to'g'ri o'tib ketadi. */
+    /** Empty cell - the beam passes straight through. */
     EMPTY,
 
-    /** Lazer ko'rsatkichi - nurni o'zi qaragan tomonga buradi. */
+    /** Laser pointer - bends the beam towards the direction it faces. */
     POINTER,
 
-    /** To'siq - nurni yutadi. */
+    /** Blocked cell - swallows the beam. */
     BLOCK
 }
 

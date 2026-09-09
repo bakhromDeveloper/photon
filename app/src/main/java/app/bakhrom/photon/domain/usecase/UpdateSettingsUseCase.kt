@@ -8,8 +8,8 @@ import app.bakhrom.photon.domain.repository.FeedbackPlayer
 import app.bakhrom.photon.domain.repository.SettingsRepository
 
 /**
- * Sozlamalarni o'zgartirish. Ovoz/tebranish yangilanganda platforma
- * xizmatiga ham xabar beriladi.
+ * Changes settings. When sound or vibration is toggled the platform service is
+ * notified as well.
  */
 class UpdateSettingsUseCase(
     private val repository: SettingsRepository,

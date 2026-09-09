@@ -8,8 +8,8 @@ import app.bakhrom.photon.domain.model.PieceType
 import app.bakhrom.photon.domain.model.Puzzle
 
 /**
- * Nurni manbadan boshlab katakma-katak kuzatadi. Har bir (katak, yo'nalish)
- * juftligi bir marta ko'riladi, shuning uchun halqada ham to'xtaydi.
+ * Walks the beam cell by cell from the emitter. Every (cell, direction) pair is
+ * visited once, so a loop terminates too.
  */
 object BeamSimulator {
 

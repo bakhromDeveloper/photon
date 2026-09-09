@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Progress ishga tushganda xotiraga yuklanadi va shu yerdan kuzatiladi;
- * yozuvlar bir vaqtning ozida SharedPreferences ga ham tushadi.
+ * Progress is loaded into memory on start-up and observed from there;
+ * writes go to SharedPreferences at the same time.
  */
 class ProgressRepositoryImpl(
     private val preferences: PhotonPreferences

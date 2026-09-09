@@ -35,6 +35,7 @@ import app.bakhrom.photon.presentation.common.SegmentedSelector
 import app.bakhrom.photon.presentation.common.StarRow
 import app.bakhrom.photon.presentation.common.drawLockIcon
 import app.bakhrom.photon.presentation.common.label
+import app.bakhrom.photon.presentation.mvi.EffectHandler
 import app.bakhrom.photon.presentation.strings.AppStrings
 import app.bakhrom.photon.presentation.theme.GameColors
 
@@ -46,22 +47,27 @@ fun LevelsRoute(
 ) {
     val viewModel: LevelsViewModel = photonViewModel()
     val state by viewModel.state.collectAsState()
+
+    EffectHandler(viewModel.effects) { effect ->
+        when (effect) {
+            is LevelsEffect.OpenGame -> onPlayLevel(effect.level)
+        }
+    }
+
     LevelsScreen(
         strings = strings,
         state = state,
         onBack = onBack,
-        onSelectDifficulty = viewModel::selectDifficulty,
-        onPlayLevel = onPlayLevel
+        onIntent = viewModel::onIntent
     )
 }
 
 @Composable
 fun LevelsScreen(
     strings: AppStrings,
-    state: LevelsUiState,
+    state: LevelsState,
     onBack: () -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit,
-    onPlayLevel: (Int) -> Unit
+    onIntent: (LevelsIntent) -> Unit
 ) {
     ScreenScaffold(title = strings.levelsTitle, onBack = onBack) {
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -69,7 +75,7 @@ fun LevelsScreen(
                 options = Difficulty.entries,
                 selected = state.difficulty,
                 label = { it.label(strings) },
-                onSelect = onSelectDifficulty
+                onSelect = { onIntent(LevelsIntent.SelectDifficulty(it)) }
             )
             Spacer(Modifier.height(10.dp))
             Text(text = strings.lockedHint, color = GameColors.TextDim, fontSize = 11.sp)
@@ -85,7 +91,7 @@ fun LevelsScreen(
                         level = level,
                         stars = state.progress.stars(level),
                         locked = !state.progress.isUnlocked(level),
-                        onClick = { onPlayLevel(level) }
+                        onClick = { onIntent(LevelsIntent.PlayLevel(level)) }
                     )
                 }
             }

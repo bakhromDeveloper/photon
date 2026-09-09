@@ -1,9 +1,9 @@
 package app.bakhrom.photon.domain.model
 
-/** Bosqich natijasi: eng kam yurish va olingan yulduzlar. */
+/** Level result: fewest moves and the stars earned. */
 data class LevelRecord(val level: Int, val moves: Int, val stars: Int)
 
-/** Bitta qiyinlikdagi barcha progress. */
+/** All progress within a single difficulty. */
 data class DifficultyProgress(
     val difficulty: Difficulty,
     val unlockedLevel: Int,

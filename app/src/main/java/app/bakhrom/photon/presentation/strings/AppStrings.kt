@@ -4,26 +4,26 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import app.bakhrom.photon.domain.model.Language
 
 /**
- * Ilovaning barcha matnlari. Til almashtirilganda Activity qayta yaratilmasligi
- * uchun resurslar o'rniga shu jadval ishlatiladi.
+ * Every piece of text in the app. This table is used instead of resources so
+ * that switching the language does not recreate the Activity.
  */
 data class AppStrings(
     val appName: String,
     val appTagline: String,
-    // Menyu
+    // Menu
     val play: String,
     val continueGame: String,
     val levels: String,
     val records: String,
     val settings: String,
     val about: String,
-    // Qiyinlik
+    // Difficulty
     val difficulty: String,
     val difficultyHint: String,
     val easy: String,
     val medium: String,
     val hard: String,
-    // O'yin
+    // Game
     val levelLabel: String,
     val movesLabel: String,
     val bestLabel: String,
@@ -32,7 +32,7 @@ data class AppStrings(
     val objective: String,
     val restart: String,
     val hint: String,
-    // G'alaba
+    // Victory
     val levelComplete: String,
     val solvedIn: String,
     val newRecord: String,
@@ -41,15 +41,15 @@ data class AppStrings(
     val playAgain: String,
     val toLevels: String,
     val allLevelsDone: String,
-    // Mag'lubiyat
+    // Defeat
     val timeUp: String,
     val timeUpMessage: String,
     val tryAgain: String,
-    // Bosqichlar
+    // Levels
     val levelsTitle: String,
     val lockedHint: String,
     val levelShort: String,
-    // Rekordlar
+    // Records
     val recordsTitle: String,
     val noRecords: String,
     val totalStars: String,
@@ -57,7 +57,7 @@ data class AppStrings(
     val resetRecords: String,
     val resetQuestion: String,
     val movesShort: String,
-    // Sozlamalar
+    // Settings
     val language: String,
     val appearance: String,
     val theme: String,
@@ -70,7 +70,7 @@ data class AppStrings(
     val themeDeepSea: String,
     val themePlum: String,
     val themeEmber: String,
-    // Ma'lumot
+    // About
     val howToPlay: String,
     val rule1: String,
     val rule2: String,
@@ -78,7 +78,7 @@ data class AppStrings(
     val rule4: String,
     val versionLabel: String,
     val aboutText: String,
-    // Fikr-mulohaza
+    // Feedback
     val feedback: String,
     val feedbackTitle: String,
     val feedbackIntro: String,
@@ -103,7 +103,7 @@ data class AppStrings(
     val feedbackNotConfigured: String,
     val feedbackNoEmailApp: String,
     val feedbackPrivacy: String,
-    // Umumiy
+    // Shared
     val back: String,
     val cancel: String,
     val confirm: String

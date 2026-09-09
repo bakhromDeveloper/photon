@@ -18,15 +18,15 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Murojaatni Telegram Bot API orqali yopiq guruh yoki shaxsiy chatga yuboradi.
+ * Sends a report to a private group or a direct chat through the Telegram Bot API.
  *
- * Chat toshib ketmasligi uchun bir kunlik xabarlar bitta "dayjest" ga yig'iladi:
- * yangi murojaat kelganda to'plangan matn + yangisi bitta xabar qilib yuboriladi,
- * so'ng oldingi xabar o'chiriladi. Shunday qilib chatda kuniga bitta (eng oxirgi)
- * xabar qoladi, lekin har safar yangi bildirishnoma keladi.
+ * To keep the chat from filling up, one day of reports is collected into a single
+ * "digest": when a new report arrives, the collected text plus the new entry is
+ * sent as one message and the previous message is deleted. That leaves one (always
+ * up to date) message per day in the chat, while still notifying on every report.
  *
- * Token va chat id `local.properties` dan `BuildConfig` ga o'tadi, git ga tushmaydi.
- * Qo'shimcha kutubxona kerak emas: oddiy HttpURLConnection.
+ * The token and chat id travel from `local.properties` into `BuildConfig`, so they
+ * stay out of git. No extra library is needed: a plain HttpURLConnection will do.
  */
 class TelegramFeedbackGateway(
     private val botToken: String,
@@ -53,7 +53,7 @@ class TelegramFeedbackGateway(
         val nextCount = (previous?.count ?: 0) + 1
         val entry = formatEntry(report, nextCount, sentAt)
 
-        // Xabar Telegram chegarasidan oshsa, eskisini o'chirmasdan yangi dayjest boshlaymiz.
+        // If the message would exceed the Telegram limit, start a new digest and keep the old one.
         val continuing = previous != null &&
             header(sentAt, nextCount).length + previous.body.length + entry.length + SEPARATOR.length <= MAX_TEXT
 
@@ -73,7 +73,7 @@ class TelegramFeedbackGateway(
                 if (messageId != 0) {
                     storage.saveDigest(FeedbackStorage.Digest(day, messageId, body, count))
                 } else {
-                    // Id ni o'qib bo'lmadi — keyingi xabar toza dayjestdan boshlanadi.
+                    // The id could not be read - the next report starts a fresh digest.
                     storage.clearDigest()
                 }
                 FeedbackResult.Sent
@@ -85,8 +85,8 @@ class TelegramFeedbackGateway(
     }
 
     /**
-     * Eski xabarni o'chirish yordamchi qadam: qo'lda o'chirilgan yoki 48 soatdan
-     * oshgan bo'lsa xato qaytadi, lekin bu yuborishni buzmasligi kerak.
+     * Deleting the old message is a best-effort step: it fails if the message was
+     * removed by hand or is older than 48 hours, and that must not break the send.
      */
     private fun deletePrevious(messageId: Int) {
         call(
@@ -116,7 +116,7 @@ class TelegramFeedbackGateway(
                 ApiResponse.HttpError(code)
             }
         } catch (io: IOException) {
-            // Internet yo'q, DNS ishlamadi yoki so'rov vaqti tugadi.
+            // No internet, DNS failure, or the request timed out.
             ApiResponse.Network
         } catch (json: JSONException) {
             ApiResponse.HttpError(0)
@@ -128,7 +128,7 @@ class TelegramFeedbackGateway(
     private fun header(date: Date, count: Int): String =
         "📮 Photon · fikr-mulohaza\n${format(DAY_LABEL_PATTERN, date)} · $count ta xabar"
 
-    /** Dayjestdagi bitta murojaat bloki. */
+    /** One report block inside the digest. */
     private fun formatEntry(report: FeedbackReport, index: Int, date: Date): String = buildString {
         append("#").append(index).append(' ')
         append(report.topic.marker())
@@ -163,7 +163,7 @@ class TelegramFeedbackGateway(
         const val API_BASE = "https://api.telegram.org/bot"
         const val TIMEOUT_MS = 15_000
 
-        /** Telegram chegarasi 4096 belgi; zaxira bilan olamiz. */
+        /** The Telegram limit is 4096 characters; leave some headroom. */
         const val MAX_TEXT = 3900
         const val SEPARATOR = "\n\n"
 
@@ -173,7 +173,7 @@ class TelegramFeedbackGateway(
     }
 }
 
-/** Murojaatga biriktiriladigan qurilma ma'lumoti. */
+/** Device details attached to a report. */
 data class DeviceInfo(
     val appVersion: String,
     val model: String,

@@ -1,6 +1,6 @@
 package app.bakhrom.photon.domain.model
 
-/** Nur harakatlanadigan to'rtta yo'nalish. */
+/** The four directions the beam can travel in. */
 enum class Direction(val dx: Int, val dy: Int) {
     UP(0, -1),
     RIGHT(1, 0),
@@ -17,6 +17,6 @@ enum class Direction(val dx: Int, val dy: Int) {
 
     fun rotatedCw(): Direction = entries[(ordinal + 1) % entries.size]
 
-    /** Soat yo'nalishi bo'yicha [this] dan [target] gacha necha burilish kerak. */
+    /** How many clockwise turns it takes to get from [this] to [target]. */
     fun turnsTo(target: Direction): Int = (target.ordinal - ordinal + entries.size) % entries.size
 }

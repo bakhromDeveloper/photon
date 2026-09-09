@@ -20,9 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,21 +47,17 @@ fun RecordsRoute(strings: AppStrings, onBack: () -> Unit) {
         strings = strings,
         state = state,
         onBack = onBack,
-        onSelectDifficulty = viewModel::selectDifficulty,
-        onReset = viewModel::reset
+        onIntent = viewModel::onIntent
     )
 }
 
 @Composable
 fun RecordsScreen(
     strings: AppStrings,
-    state: RecordsUiState,
+    state: RecordsState,
     onBack: () -> Unit,
-    onSelectDifficulty: (Difficulty) -> Unit,
-    onReset: () -> Unit
+    onIntent: (RecordsIntent) -> Unit
 ) {
-    var confirmReset by remember { mutableStateOf(false) }
-
     Box(modifier = Modifier.fillMaxSize()) {
         ScreenScaffold(title = strings.recordsTitle, onBack = onBack) {
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -72,7 +65,7 @@ fun RecordsScreen(
                     options = Difficulty.entries,
                     selected = state.difficulty,
                     label = { it.label(strings) },
-                    onSelect = onSelectDifficulty
+                    onSelect = { onIntent(RecordsIntent.SelectDifficulty(it)) }
                 )
                 Spacer(Modifier.height(14.dp))
 
@@ -89,7 +82,7 @@ fun RecordsScreen(
 
                 Spacer(Modifier.height(14.dp))
 
-                if (state.records.isEmpty()) {
+                if (state.isEmpty) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -148,7 +141,7 @@ fun RecordsScreen(
                     Spacer(Modifier.height(8.dp))
                     SecondaryButton(
                         text = strings.resetRecords,
-                        onClick = { confirmReset = true },
+                        onClick = { onIntent(RecordsIntent.ResetRequested) },
                         accent = GameColors.Danger
                     )
                     Spacer(Modifier.height(18.dp))
@@ -156,16 +149,13 @@ fun RecordsScreen(
             }
         }
 
-        if (confirmReset) {
+        if (state.confirmingReset) {
             ConfirmDialog(
                 message = strings.resetQuestion,
                 confirmText = strings.confirm,
                 cancelText = strings.cancel,
-                onConfirm = {
-                    onReset()
-                    confirmReset = false
-                },
-                onCancel = { confirmReset = false }
+                onConfirm = { onIntent(RecordsIntent.ResetConfirmed) },
+                onCancel = { onIntent(RecordsIntent.ResetDismissed) }
             )
         }
     }

@@ -13,7 +13,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Aylanma strelka - "qaytadan boshlash". */
+/** Circular arrow - "restart". */
 fun DrawScope.drawRestartIcon(color: Color) {
     val r = size.minDimension * 0.36f
     val center = Offset(size.width / 2f, size.height / 2f)
@@ -39,7 +39,7 @@ fun DrawScope.drawRestartIcon(color: Color) {
     drawPath(path, color)
 }
 
-/** Kichik lampochka - "maslahat". */
+/** Small bulb - "hint". */
 fun DrawScope.drawHintIcon(color: Color) {
     val center = Offset(size.width / 2f, size.height * 0.42f)
     val r = size.minDimension * 0.28f
@@ -61,7 +61,7 @@ fun DrawScope.drawHintIcon(color: Color) {
     )
 }
 
-/** Halqa ichidagi belgi - g'alaba kartochkasi uchun. */
+/** Mark inside a ring - for the victory card. */
 fun DrawScope.drawSuccessCheck(ring: Color, mark: Color, pulse: Float) {
     val center = Offset(size.width / 2f, size.height / 2f)
     val r = size.minDimension * 0.40f
@@ -92,7 +92,7 @@ fun DrawScope.drawSuccessCheck(ring: Color, mark: Color, pulse: Float) {
     )
 }
 
-/** Chapga qaragan strelka - "orqaga". */
+/** Left-facing arrow - "back". */
 fun DrawScope.drawBackIcon(color: Color) {
     val width = size.minDimension * 0.13f
     val cx = size.width / 2f
@@ -110,7 +110,7 @@ fun DrawScope.drawBackIcon(color: Color) {
     )
 }
 
-/** Qulf - yopiq bosqichlar uchun. */
+/** Padlock - for locked levels. */
 fun DrawScope.drawLockIcon(color: Color) {
     val w = size.width
     val h = size.height
@@ -136,7 +136,7 @@ fun DrawScope.drawLockIcon(color: Color) {
     )
 }
 
-/** Vaqt - soat siferblati. */
+/** Time - a clock face. */
 fun DrawScope.drawClockIcon(color: Color) {
     val center = Offset(size.width / 2f, size.height / 2f)
     val r = size.minDimension * 0.38f
@@ -158,7 +158,7 @@ fun DrawScope.drawClockIcon(color: Color) {
     )
 }
 
-/** Vaqt tugaganda ko'rsatiladigan halqadagi kres. */
+/** Cross inside a ring, shown when the time runs out. */
 fun DrawScope.drawFailMark(ring: Color, mark: Color, pulse: Float) {
     val center = Offset(size.width / 2f, size.height / 2f)
     val r = size.minDimension * 0.40f
@@ -188,8 +188,8 @@ fun DrawScope.drawFailMark(ring: Color, mark: Color, pulse: Float) {
 }
 
 /**
- * Ilova logotipi: emitterdan chiqib, burchakda buriladigan va uchi bilan
- * tugaydigan nur - launcher ikonkasi bilan bir xil kompozitsiya.
+ * App logo: a beam leaving the emitter, turning at a corner and ending in an
+ * arrow head - the same composition as the launcher icon.
  */
 fun DrawScope.drawLogo(beam: Color, core: Color, glow: Color) {
     val u = size.minDimension
@@ -245,7 +245,7 @@ fun DrawScope.drawLogo(beam: Color, core: Color, glow: Color) {
     drawCircle(color = core, radius = u * 0.035f, center = corner)
 }
 
-/** Besh burchakli yulduz; [filled] bo'lmasa faqat konturi chiziladi. */
+/** Five-pointed star; when [filled] is false only the outline is drawn. */
 fun DrawScope.drawStar(color: Color, filled: Boolean) {
     val center = Offset(size.width / 2f, size.height / 2f)
     val outer = size.minDimension * 0.46f

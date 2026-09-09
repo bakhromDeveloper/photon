@@ -9,9 +9,9 @@ import app.bakhrom.photon.domain.service.PuzzleGenerator
 import kotlin.random.Random
 
 /**
- * Bosqich raqami va qiyinligidan deterministik quriladi: avval manbadan
- * lampochkagacha ozini kesmaydigan yol topiladi, keyin yol burilgan
- * joylarga korsatkichlar qoyiladi. Shu sabab har bir bosqich albatta yechiladi.
+ * Built deterministically from the level number and difficulty: first a
+ * non-self-crossing path from the emitter to the bulb is found, then pointers
+ * are placed where the path turns. That is why every level is always solvable.
  */
 class PathPuzzleGenerator : PuzzleGenerator {
 
@@ -46,7 +46,7 @@ class PathPuzzleGenerator : PuzzleGenerator {
             incoming = outgoing
         }
 
-        // Yoldan tashqaridagi bir nechta katak tosiqqa aylanadi.
+        // A few cells off the path become blocks.
         val routeSet = route.toSet()
         val free = (0 until rows * cols).filter { it !in routeSet }.shuffled(rnd)
         val blockCount = minOf(level / difficulty.blockStep, free.size / 4)
@@ -59,7 +59,7 @@ class PathPuzzleGenerator : PuzzleGenerator {
         for (i in pointerIndices) {
             scrambled[i] = solution[i].copy(dir = Direction.entries[rnd.nextInt(4)])
         }
-        // Boshlanishidayoq yechilgan holat bolib qolmasin.
+        // Make sure the level does not start out already solved.
         if (pointerIndices.isNotEmpty() && pointerIndices.all { scrambled[it] == solution[it] }) {
             val i = pointerIndices[rnd.nextInt(pointerIndices.size)]
             scrambled[i] = scrambled[i].copy(dir = scrambled[i].dir.rotatedCw())

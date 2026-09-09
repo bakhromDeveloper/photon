@@ -1,4 +1,4 @@
 package app.bakhrom.photon.domain.model
 
-/** Foydalanuvchiga qaytariladigan ovoz/tebranish signallari. */
+/** Sound and vibration cues played back to the user. */
 enum class FeedbackCue { TAP, ROTATE, CONNECT, WIN, FAIL }

@@ -25,14 +25,13 @@ import app.bakhrom.photon.presentation.common.screenBackground
 import app.bakhrom.photon.presentation.strings.stringsFor
 import app.bakhrom.photon.presentation.theme.GameColors
 
-/** Ilova birinchi marta ochilganda til so'raladi. */
+/** The language is asked the first time the app is opened. */
 @Composable
 fun LanguageGate(
-    selected: Language,
-    onSelect: (Language) -> Unit,
-    onDone: () -> Unit
+    language: Language,
+    onIntent: (AppIntent) -> Unit
 ) {
-    val strings = stringsFor(selected)
+    val strings = stringsFor(language)
     Box(modifier = Modifier.screenBackground(), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -67,13 +66,16 @@ fun LanguageGate(
                 Language.entries.forEach { option ->
                     ChoiceButton(
                         text = option.displayName,
-                        selected = option == selected,
-                        onClick = { onSelect(option) }
+                        selected = option == language,
+                        onClick = { onIntent(AppIntent.SelectLanguage(option)) }
                     )
                 }
             }
             Spacer(Modifier.height(22.dp))
-            PrimaryButton(text = strings.play, onClick = onDone)
+            PrimaryButton(
+                text = strings.play,
+                onClick = { onIntent(AppIntent.ConfirmLanguage) }
+            )
         }
     }
 }

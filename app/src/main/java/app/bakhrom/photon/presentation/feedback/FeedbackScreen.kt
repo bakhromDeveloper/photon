@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.bakhrom.photon.di.photonViewModel
-import app.bakhrom.photon.di.rememberAppContainer
 import app.bakhrom.photon.domain.model.FeedbackReport
 import app.bakhrom.photon.domain.model.FeedbackTopic
 import app.bakhrom.photon.presentation.common.PrimaryButton
@@ -46,6 +45,7 @@ import app.bakhrom.photon.presentation.common.SecondaryButton
 import app.bakhrom.photon.presentation.common.SectionCard
 import app.bakhrom.photon.presentation.common.SegmentedSelector
 import app.bakhrom.photon.presentation.common.label
+import app.bakhrom.photon.presentation.mvi.EffectHandler
 import app.bakhrom.photon.presentation.strings.AppStrings
 import app.bakhrom.photon.presentation.theme.GameColors
 
@@ -55,54 +55,49 @@ fun FeedbackRoute(
     sessionKey: String,
     onBack: () -> Unit
 ) {
-    val container = rememberAppContainer()
-    // Kalit har kirishda yangi: ekran yopilgach forma va "rahmat" holati qolmaydi,
-    // lekin ekran ochiq turganda (masalan, burilishda) yozilgan matn saqlanadi.
+    // A fresh key on every entry: the form and the "thank you" state do not
+    // survive leaving the screen, but typed text stays across a rotation.
     val viewModel: FeedbackViewModel = photonViewModel(key = sessionKey)
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
+    EffectHandler(viewModel.effects) { effect ->
+        when (effect) {
+            is FeedbackEffect.ComposeEmail -> {
+                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                    data = Uri.parse("mailto:")
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf(effect.address))
+                    putExtra(
+                        Intent.EXTRA_SUBJECT,
+                        strings.appName + " - " + state.topic.label(strings)
+                    )
+                    putExtra(Intent.EXTRA_TEXT, effect.body)
+                }
+                // resolveActivity is not used: package visibility is restricted on
+                // Android 11+, so we simply try to open the chooser.
+                try {
+                    context.startActivity(Intent.createChooser(intent, strings.feedbackSendEmail))
+                } catch (notFound: ActivityNotFoundException) {
+                    viewModel.onIntent(FeedbackIntent.EmailAppMissing)
+                }
+            }
+        }
+    }
+
     FeedbackScreen(
         strings = strings,
         state = state,
-        emailAvailable = container.supportEmail.isNotBlank(),
         onBack = onBack,
-        onTopic = viewModel::selectTopic,
-        onMessage = viewModel::setMessage,
-        onContact = viewModel::setContact,
-        onSend = viewModel::send,
-        onSendEmail = {
-            val subject = strings.appName + " - " + state.topic.label(strings)
-            val intent = Intent(Intent.ACTION_SENDTO).apply {
-                data = Uri.parse("mailto:")
-                putExtra(Intent.EXTRA_EMAIL, arrayOf(container.supportEmail))
-                putExtra(Intent.EXTRA_SUBJECT, subject)
-                putExtra(Intent.EXTRA_TEXT, emailBody(state, container.feedbackSignature))
-            }
-            // resolveActivity ishlatilmaydi: Android 11+ da paketlar ko'rinishi
-            // cheklangan, shuning uchun to'g'ridan-to'g'ri ochib ko'ramiz.
-            val opened = try {
-                context.startActivity(Intent.createChooser(intent, strings.feedbackSendEmail))
-                true
-            } catch (notFound: ActivityNotFoundException) {
-                false
-            }
-            viewModel.reportEmailResult(opened)
-        }
+        onIntent = viewModel::onIntent
     )
 }
 
 @Composable
 fun FeedbackScreen(
     strings: AppStrings,
-    state: FeedbackUiState,
-    emailAvailable: Boolean,
+    state: FeedbackState,
     onBack: () -> Unit,
-    onTopic: (FeedbackTopic) -> Unit,
-    onMessage: (String) -> Unit,
-    onContact: (String) -> Unit,
-    onSend: () -> Unit,
-    onSendEmail: () -> Unit
+    onIntent: (FeedbackIntent) -> Unit
 ) {
     ScreenScaffold(title = strings.feedbackTitle, onBack = onBack) {
         Column(
@@ -131,7 +126,7 @@ fun FeedbackScreen(
                     options = FeedbackTopic.entries,
                     selected = state.topic,
                     label = { it.label(strings) },
-                    onSelect = onTopic
+                    onSelect = { onIntent(FeedbackIntent.SelectTopic(it)) }
                 )
             }
 
@@ -151,7 +146,7 @@ fun FeedbackScreen(
                 Spacer(Modifier.height(10.dp))
                 NeonField(
                     value = state.message,
-                    onValueChange = onMessage,
+                    onValueChange = { onIntent(FeedbackIntent.MessageChanged(it)) },
                     placeholder = strings.feedbackMessageHint,
                     minHeight = 140,
                     singleLine = false,
@@ -162,7 +157,7 @@ fun FeedbackScreen(
                 Spacer(Modifier.height(10.dp))
                 NeonField(
                     value = state.contact,
-                    onValueChange = onContact,
+                    onValueChange = { onIntent(FeedbackIntent.ContactChanged(it)) },
                     placeholder = strings.feedbackContactHint,
                     minHeight = 52,
                     singleLine = true,
@@ -184,12 +179,15 @@ fun FeedbackScreen(
 
                         else -> strings.feedbackSend
                     },
-                    onClick = onSend,
+                    onClick = { onIntent(FeedbackIntent.Send) },
                     enabled = state.canSend
                 )
             }
-            if (emailAvailable) {
-                SecondaryButton(text = strings.feedbackSendEmail, onClick = onSendEmail)
+            if (state.emailAvailable) {
+                SecondaryButton(
+                    text = strings.feedbackSendEmail,
+                    onClick = { onIntent(FeedbackIntent.SendByEmail) }
+                )
             }
             Text(
                 text = strings.feedbackPrivacy,
@@ -248,8 +246,8 @@ private fun FieldLabel(text: String) {
 }
 
 /**
- * Ilova uslubiga mos matn maydoni. Material temasi bilan to'qnashmasligi uchun
- * BasicTextField ustiga o'zimizning ramka va placeholder qo'yiladi.
+ * Text field that matches the app style. To avoid clashing with the Material
+ * theme, our own frame and placeholder sit on top of a BasicTextField.
  */
 @Composable
 private fun NeonField(
@@ -310,13 +308,4 @@ private fun FeedbackStatus.message(strings: AppStrings): String = when (this) {
     FeedbackStatus.NotConfigured -> strings.feedbackNotConfigured
     FeedbackStatus.NoEmailApp -> strings.feedbackNoEmailApp
     is FeedbackStatus.TooSoon -> strings.feedbackTooSoon.format(seconds)
-}
-
-/** E-mail matni: forma mazmuni va qurilma imzosi. */
-private fun emailBody(state: FeedbackUiState, signature: String): String = buildString {
-    append(state.message.trim())
-    if (state.contact.isNotBlank()) {
-        append("\n\n").append(state.contact.trim())
-    }
-    append("\n\n---\n").append(signature)
 }

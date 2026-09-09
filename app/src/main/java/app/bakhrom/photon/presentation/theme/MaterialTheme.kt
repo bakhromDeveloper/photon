@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Material sxemasi joriy o'yin palitrasidan quriladi, shuning uchun mavzu
- * almashganda ripple va boshqaruv elementlari ham darhol o'zgaradi.
+ * The Material scheme is built from the current game palette, so ripples and
+ * controls change straight away when the theme is switched.
  */
 @Composable
 fun PhotonTheme(content: @Composable () -> Unit) {

@@ -1,26 +1,26 @@
 package app.bakhrom.photon.domain.model
 
 enum class BeamEnd {
-    /** Nur lampochkaga yetib bordi. */
+    /** The beam reached the bulb. */
     BULB,
 
-    /** Nur maydondan chiqib ketdi. */
+    /** The beam left the board. */
     ESCAPE,
 
-    /** Nur to'siqqa urildi. */
+    /** The beam hit a blocked cell. */
     BLOCKED,
 
-    /** Nur halqaga tushib qoldi. */
+    /** The beam fell into a loop. */
     LOOP
 }
 
 data class BeamTrace(
-    /** Nur kesib o'tgan kataklar, tartib bilan. */
+    /** Cells the beam passed through, in order. */
     val cells: List<Int>,
-    /** Yoritilgan ko'rsatkichlar. */
+    /** Pointers that ended up lit. */
     val litPointers: Set<Int>,
     val end: BeamEnd,
-    /** Oxirgi katakdan chiqish yo'nalishi. */
+    /** Direction the beam leaves the last cell in. */
     val endDir: Direction,
     val bulbLit: Boolean,
     val solved: Boolean

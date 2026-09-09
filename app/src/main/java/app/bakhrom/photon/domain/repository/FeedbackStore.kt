@@ -1,11 +1,11 @@
 package app.bakhrom.photon.domain.repository
 
 /**
- * Murojaatlar tarixining mahalliy izi. Hozircha faqat oxirgi muvaffaqiyatli
- * yuborilgan vaqt saqlanadi — u ketma-ket spamning oldini oladi.
+ * Local trace of past reports. For now it only keeps the last successful send
+ * time, which is what stops back-to-back spam.
  */
 interface FeedbackStore {
-    /** Oxirgi muvaffaqiyatli yuborish vaqti (epoch ms), hech qachon bo'lmasa 0. */
+    /** Last successful send (epoch ms), or 0 if nothing was ever sent. */
     fun lastSentAt(): Long
 
     fun markSent(at: Long)

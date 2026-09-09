@@ -7,7 +7,7 @@ import kotlin.math.abs
 
 data class Hint(val index: Int, val cells: List<Cell>)
 
-/** Manbaga eng yaqin noto'g'ri ko'rsatkichni to'g'ri holatga qo'yadi. */
+/** Puts the wrong pointer closest to the emitter into its correct position. */
 class RevealHintUseCase {
     operator fun invoke(puzzle: Puzzle, cells: List<Cell>): Hint? {
         val solution = puzzle.solution

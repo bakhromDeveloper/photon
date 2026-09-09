@@ -3,13 +3,13 @@ package app.bakhrom.photon.data.local
 import app.bakhrom.photon.domain.repository.FeedbackStore
 
 /**
- * Fikr-mulohaza uchun mahalliy holat: oxirgi yuborish vaqti (tanaffus uchun) va
- * shu kundagi Telegram xabarining "dayjesti" — id si va to'plangan matni.
- * Dayjest tufayli chatda kuniga bitta xabar qoladi.
+ * Local state for feedback: the last send time (for the cooldown) and the
+ * current day's Telegram "digest" - its message id and the text collected so far.
+ * The digest is what keeps the chat down to one message per day.
  */
 class FeedbackStorage(private val preferences: PhotonPreferences) : FeedbackStore {
 
-    /** Bir kunlik yig'ma xabar holati. */
+    /** State of one day's combined message. */
     data class Digest(
         val day: String,
         val messageId: Int,
@@ -21,7 +21,7 @@ class FeedbackStorage(private val preferences: PhotonPreferences) : FeedbackStor
 
     override fun markSent(at: Long) = preferences.putLong(KEY_LAST_SENT, at)
 
-    /** Faqat [day] mos kelganda qaytaradi — eski kunning dayjesti keraksiz. */
+    /** Returns only when [day] matches - a digest from an older day is useless. */
     fun readDigest(day: String): Digest? {
         val storedDay = preferences.getString(KEY_DAY) ?: return null
         if (storedDay != day) return null

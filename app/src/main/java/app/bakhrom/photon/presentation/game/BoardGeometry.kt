@@ -6,8 +6,8 @@ import app.bakhrom.photon.domain.model.Puzzle
 import kotlin.math.min
 
 /**
- * Kanvas o'lchamidan kelib chiqib maydon, emitter va lampochka joyini hisoblaydi.
- * Emitter + panel + lampochka bitta blok sifatida vertikal markazlashtiriladi.
+ * Works out where the board, the emitter and the bulb sit for a given canvas.
+ * Emitter + panel + bulb are centred vertically as a single block.
  */
 class BoardGeometry(
     val width: Float,
@@ -20,7 +20,7 @@ class BoardGeometry(
     private val sidePadding = width * 0.06f
     private val verticalMargin = height * 0.02f
 
-    /** Blokning maydondan tashqari qismi katak o'lchamining shuncha barobari. */
+    /** How far outside the board the block reaches, in cell sizes. */
     private val extraCells = 3.27f
 
     val gridSize: Float = min(
@@ -68,7 +68,7 @@ class BoardGeometry(
 
     fun step(dir: Direction, amount: Float): Offset = Offset(dir.dx * amount, dir.dy * amount)
 
-    /** Ekrandagi nuqta qaysi katakka tegishli; maydondan tashqarida bo'lsa null. */
+    /** Which cell a point on screen belongs to; null when outside the board. */
     fun cellAt(position: Offset): Int? {
         if (position.x < gridLeft || position.x >= gridRight) return null
         if (position.y < gridTop || position.y >= gridBottom) return null

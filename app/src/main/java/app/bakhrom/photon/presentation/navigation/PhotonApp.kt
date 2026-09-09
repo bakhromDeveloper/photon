@@ -27,7 +27,7 @@ import app.bakhrom.photon.presentation.game.GameRoute
 import app.bakhrom.photon.presentation.levels.LevelsRoute
 import app.bakhrom.photon.presentation.menu.MenuRoute
 import app.bakhrom.photon.presentation.records.RecordsRoute
-import app.bakhrom.photon.presentation.settings.SettingsScreen
+import app.bakhrom.photon.presentation.settings.SettingsRoute
 import app.bakhrom.photon.presentation.strings.LocalStrings
 import app.bakhrom.photon.presentation.strings.stringsFor
 import app.bakhrom.photon.presentation.theme.GameColors
@@ -41,11 +41,12 @@ fun PhotonApp(
 ) {
     val container = rememberAppContainer()
     val appViewModel: AppViewModel = photonViewModel()
-    val settings by appViewModel.settings.collectAsState()
+    val appState by appViewModel.state.collectAsState()
+    val settings = appState.settings
     val strings = remember(settings.language) { stringsFor(settings.language) }
     val feedback = remember(container) { FeedbackHandle(container.feedbackPlayer) }
 
-    // Mavzu o'zgarganda global palitra yangilanadi.
+    // The global palette is refreshed whenever the theme changes.
     LaunchedEffect(settings.themeId, settings.accentId) {
         GameColors.apply(Palettes.resolve(settings.themeId, settings.accentId))
     }
@@ -86,9 +87,8 @@ fun PhotonApp(
             Box(modifier = Modifier.padding(innerPadding)) {
                 if (!settings.languageChosen) {
                     LanguageGate(
-                        selected = settings.language,
-                        onSelect = appViewModel::selectLanguage,
-                        onDone = appViewModel::confirmLanguage
+                        language = settings.language,
+                        onIntent = appViewModel::onIntent
                     )
                     return@Box
                 }
@@ -114,16 +114,9 @@ fun PhotonApp(
                         onBack = { pop() }
                     )
 
-                    Destination.Settings -> SettingsScreen(
+                    Destination.Settings -> SettingsRoute(
                         strings = strings,
-                        settings = settings,
-                        onBack = { pop() },
-                        onLanguage = appViewModel::selectLanguage,
-                        onDifficulty = appViewModel::selectDifficulty,
-                        onTheme = appViewModel::selectTheme,
-                        onAccent = appViewModel::selectAccent,
-                        onSound = appViewModel::setSoundEnabled,
-                        onVibration = appViewModel::setVibrationEnabled
+                        onBack = { pop() }
                     )
 
                     Destination.About -> AboutScreen(

@@ -12,13 +12,13 @@ import app.bakhrom.photon.presentation.theme.PhotonTheme
 
 class MainActivity : ComponentActivity() {
 
-    /** Ilova fonga o'tganda vaqt hisoblagichi to'xtashi uchun. */
+    /** Lets the level timer stop while the app is in the background. */
     private val resumed = mutableStateOf(true)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Saqlangan mavzu birinchi kadrdanoq qo'llanadi.
+        // The saved theme is applied from the very first frame.
         val settings = (application as PhotonApplication).container.settingsRepository.settings.value
         GameColors.apply(Palettes.resolve(settings.themeId, settings.accentId))
 

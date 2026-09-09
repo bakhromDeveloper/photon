@@ -2,7 +2,7 @@ package app.bakhrom.photon.presentation.game
 
 import app.bakhrom.photon.domain.model.Direction
 
-/** Yo'nalishning ekrandagi burchagi: RIGHT = 0, keyin soat yo'nalishi bo'yicha. */
+/** On-screen angle of a direction: RIGHT = 0, then clockwise. */
 val Direction.angleDegrees: Float
     get() = when (this) {
         Direction.RIGHT -> 0f

@@ -1,40 +1,32 @@
 package app.bakhrom.photon.presentation.app
 
-import androidx.lifecycle.ViewModel
-import app.bakhrom.photon.domain.model.AccentId
-import app.bakhrom.photon.domain.model.Difficulty
-import app.bakhrom.photon.domain.model.Language
-import app.bakhrom.photon.domain.model.ThemeId
-import app.bakhrom.photon.domain.model.UserSettings
+import androidx.lifecycle.viewModelScope
 import app.bakhrom.photon.domain.usecase.ObserveSettingsUseCase
 import app.bakhrom.photon.domain.usecase.UpdateSettingsUseCase
-import app.bakhrom.photon.presentation.theme.Palettes
-import kotlinx.coroutines.flow.StateFlow
+import app.bakhrom.photon.presentation.mvi.MviViewModel
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 /**
- * Butun ilova uchun umumiy sozlamalar holati: til, mavzu, qiyinlik,
- * ovoz va tebranish. Ildiz ekrani ham, sozlamalar ekrani ham shundan foydalanadi.
+ * Root screen state: language, theme and difficulty spread from here to the
+ * whole app. Changing settings is handled by SettingsViewModel - this holds
+ * only the first-launch language gate.
  */
 class AppViewModel(
     observeSettings: ObserveSettingsUseCase,
     private val updateSettings: UpdateSettingsUseCase
-) : ViewModel() {
+) : MviViewModel<AppState, AppIntent, Nothing>(AppState()) {
 
-    val settings: StateFlow<UserSettings> = observeSettings()
+    init {
+        observeSettings()
+            .onEach { settings -> reduce { copy(settings = settings) } }
+            .launchIn(viewModelScope)
+    }
 
-    fun selectLanguage(language: Language) = updateSettings.language(language)
-
-    fun confirmLanguage() = updateSettings.confirmLanguage()
-
-    fun selectDifficulty(difficulty: Difficulty) = updateSettings.difficulty(difficulty)
-
-    /** Mavzu almashganda urg'u rangi ham shu mavzuning standartiga qaytadi. */
-    fun selectTheme(themeId: ThemeId) =
-        updateSettings.theme(themeId, Palettes.base(themeId).defaultAccent)
-
-    fun selectAccent(accentId: AccentId) = updateSettings.accent(accentId)
-
-    fun setSoundEnabled(enabled: Boolean) = updateSettings.sound(enabled)
-
-    fun setVibrationEnabled(enabled: Boolean) = updateSettings.vibration(enabled)
+    override fun onIntent(intent: AppIntent) {
+        when (intent) {
+            is AppIntent.SelectLanguage -> updateSettings.language(intent.language)
+            AppIntent.ConfirmLanguage -> updateSettings.confirmLanguage()
+        }
+    }
 }

@@ -1,8 +1,8 @@
 package app.bakhrom.photon.domain.model
 
 /**
- * Bitta bosqich. [start] - o'yin boshlanadigan (aralashtirilgan) holat,
- * [solution] - generator qurgan mos yechim.
+ * A single level. [start] is the (shuffled) state the game begins from,
+ * [solution] is the matching solution the generator built.
  */
 data class Puzzle(
     val index: Int,
@@ -16,8 +16,8 @@ data class Puzzle(
     val pointerCount: Int get() = solution.count { it.type == PieceType.POINTER }
 
     /**
-     * Yechimga yetish uchun eng kam bosish soni: ko'rsatkichlar faqat soat
-     * yo'nalishi bo'yicha aylangani uchun har biri uchun 0..3 bosish.
+     * Fewest taps needed to reach the solution: pointers only rotate clockwise,
+     * so each one costs 0..3 taps.
      */
     val par: Int = solution.indices.sumOf { i ->
         if (solution[i].type != PieceType.POINTER) 0

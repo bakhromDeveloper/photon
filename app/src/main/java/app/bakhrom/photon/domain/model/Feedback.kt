@@ -1,11 +1,11 @@
 package app.bakhrom.photon.domain.model
 
-/** Foydalanuvchi murojaatining turi. */
+/** Kind of report the user is sending. */
 enum class FeedbackTopic { SUGGESTION, PROBLEM, OTHER }
 
 /**
- * Yuboriladigan murojaat. [contact] ixtiyoriy: foydalanuvchi javob kutsa
- * telegram username yoki e-mail qoldiradi.
+ * A report to send. [contact] is optional: the user leaves a telegram username
+ * or an e-mail address if they expect a reply.
  */
 data class FeedbackReport(
     val topic: FeedbackTopic,
@@ -18,24 +18,24 @@ data class FeedbackReport(
         const val MAX_LENGTH = 1500
         const val MAX_CONTACT_LENGTH = 80
 
-        /** Ketma-ket yuborishlar orasidagi eng kam tanaffus. */
+        /** Minimum pause between two consecutive sends. */
         const val COOLDOWN_SECONDS = 60
     }
 }
 
-/** Yuborish natijasi — taqdimot qatlami shunga qarab matn ko'rsatadi. */
+/** Result of a send - the presentation layer picks its message from this. */
 sealed interface FeedbackResult {
     data object Sent : FeedbackResult
 
-    /** Bot tokeni yoki chat id kiritilmagan. */
+    /** Bot token or chat id is missing. */
     data object NotConfigured : FeedbackResult
 
-    /** Internet yo'q yoki serverga ulanib bo'lmadi. */
+    /** No internet, or the server could not be reached. */
     data object NoNetwork : FeedbackResult
 
-    /** Server so'rovni rad etdi (masalan, noto'g'ri token). */
+    /** The server rejected the request (a wrong token, for example). */
     data class Rejected(val code: Int) : FeedbackResult
 
-    /** Oldingi xabardan keyin hali tanaffus tugamadi. */
+    /** The pause after the previous message has not elapsed yet. */
     data class TooSoon(val secondsLeft: Int) : FeedbackResult
 }

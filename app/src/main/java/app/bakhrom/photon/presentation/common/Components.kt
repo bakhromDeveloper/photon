@@ -41,7 +41,7 @@ fun Modifier.screenBackground(): Modifier = this
         Brush.radialGradient(listOf(Color.Transparent, GameColors.BgBottom.copy(alpha = 0.9f)))
     )
 
-/** Orqaga tugmasi va sarlavhali oddiy sahifa karkasi. */
+/** Plain page frame with a back button and a title. */
 @Composable
 fun ScreenScaffold(
     title: String,
@@ -143,7 +143,7 @@ fun SecondaryButton(
     }
 }
 
-/** Tanlanadigan variant tugmasi (til tanlash kabi). */
+/** Selectable option button (used for picking a language). */
 @Composable
 fun ChoiceButton(
     text: String,
@@ -177,7 +177,7 @@ fun ChoiceButton(
     }
 }
 
-/** Ikonka + matnli kichik tugma. */
+/** Small button with an icon and a label. */
 @Composable
 fun IconPill(
     label: String,
@@ -225,7 +225,7 @@ fun SectionCard(
     )
 }
 
-/** Segmentli tanlov: qiyinlik yoki til uchun. */
+/** Segmented picker: difficulty or language. */
 @Composable
 fun <T> SegmentedSelector(
     options: List<T>,
@@ -269,7 +269,7 @@ fun <T> SegmentedSelector(
     }
 }
 
-/** Yulduzlar qatori. */
+/** Row of stars. */
 @Composable
 fun StarRow(earned: Int, total: Int = 3, starSize: Int = 14, spacing: Int = 3) {
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.dp)) {
@@ -292,7 +292,7 @@ fun formatTime(millis: Long): String {
     return "%d:%02d".format(minutes, seconds)
 }
 
-/** Tasdiqlash oynasi - butun ekranni qoplaydi. */
+/** Confirmation dialog - covers the whole screen. */
 @Composable
 fun ConfirmDialog(
     message: String,

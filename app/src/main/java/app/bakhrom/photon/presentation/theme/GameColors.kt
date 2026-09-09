@@ -7,8 +7,8 @@ import androidx.compose.ui.graphics.Color
 import app.bakhrom.photon.domain.model.ThemeId
 
 /**
- * Joriy mavzuning ranglari. Maydonlar Compose holati bo'lgani uchun
- * [apply] chaqirilganda ularni o'qiydigan barcha ekranlar avtomatik yangilanadi.
+ * Colours of the current theme. The fields are Compose state, so every screen
+ * that reads them updates automatically when [apply] is called.
  */
 object GameColors {
     private val initial = Palettes.base(ThemeId.MIDNIGHT)
@@ -30,7 +30,7 @@ object GameColors {
     var SocketRim by mutableStateOf(initial.socketRim)
         private set
 
-    /** Nur va urg'u rangi. */
+    /** Beam and accent colour. */
     var Laser by mutableStateOf(initial.accent)
         private set
     var LaserDeep by mutableStateOf(initial.accentDeep)
@@ -51,12 +51,12 @@ object GameColors {
     var Scrim by mutableStateOf(initial.scrim)
         private set
 
-    // Mavzudan qat'i nazar o'zgarmaydigan ranglar.
+    // Colours that stay the same whatever the theme is.
     val Gold = Color(0xFFFFC64D)
     val Amber = Color(0xFFFFA53D)
     val Danger = Color(0xFFFF5C5C)
 
-    /** Yangi mavzuni qo'llaydi. Faqat kompozitsiyadan tashqarida chaqirilsin. */
+    /** Applies a new theme. Call only from outside composition. */
     fun apply(theme: GamePalette) {
         BgTop = theme.bgTop
         BgBottom = theme.bgBottom

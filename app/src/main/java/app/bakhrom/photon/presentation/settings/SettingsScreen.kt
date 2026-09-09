@@ -22,6 +22,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,11 +38,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.bakhrom.photon.di.photonViewModel
 import app.bakhrom.photon.domain.model.AccentId
 import app.bakhrom.photon.domain.model.Difficulty
 import app.bakhrom.photon.domain.model.Language
 import app.bakhrom.photon.domain.model.ThemeId
-import app.bakhrom.photon.domain.model.UserSettings
 import app.bakhrom.photon.presentation.common.ScreenScaffold
 import app.bakhrom.photon.presentation.common.SectionCard
 import app.bakhrom.photon.presentation.common.SegmentedSelector
@@ -51,17 +53,28 @@ import app.bakhrom.photon.presentation.theme.Palettes
 import app.bakhrom.photon.presentation.theme.accentColorOf
 
 @Composable
+fun SettingsRoute(
+    strings: AppStrings,
+    onBack: () -> Unit
+) {
+    val viewModel: SettingsViewModel = photonViewModel()
+    val state by viewModel.state.collectAsState()
+    SettingsScreen(
+        strings = strings,
+        state = state,
+        onBack = onBack,
+        onIntent = viewModel::onIntent
+    )
+}
+
+@Composable
 fun SettingsScreen(
     strings: AppStrings,
-    settings: UserSettings,
+    state: SettingsState,
     onBack: () -> Unit,
-    onLanguage: (Language) -> Unit,
-    onDifficulty: (Difficulty) -> Unit,
-    onTheme: (ThemeId) -> Unit,
-    onAccent: (AccentId) -> Unit,
-    onSound: (Boolean) -> Unit,
-    onVibration: (Boolean) -> Unit
+    onIntent: (SettingsIntent) -> Unit
 ) {
+    val settings = state.settings
     ScreenScaffold(title = strings.settings, onBack = onBack) {
         Column(
             modifier = Modifier
@@ -74,18 +87,25 @@ fun SettingsScreen(
                 Spacer(Modifier.height(14.dp))
                 FieldLabel(strings.theme)
                 Spacer(Modifier.height(10.dp))
-                ThemeRow(selected = settings.themeId, strings = strings, onTheme = onTheme)
+                ThemeRow(
+                    selected = settings.themeId,
+                    strings = strings,
+                    onTheme = { onIntent(SettingsIntent.SelectTheme(it)) }
+                )
                 Spacer(Modifier.height(20.dp))
                 FieldLabel(strings.accentColor)
                 Spacer(Modifier.height(10.dp))
-                AccentRow(selected = settings.accentId, onAccent = onAccent)
+                AccentRow(
+                    selected = settings.accentId,
+                    onAccent = { onIntent(SettingsIntent.SelectAccent(it)) }
+                )
             }
 
             SectionCard {
                 CardTitle(strings.soundAndFeel)
                 Spacer(Modifier.height(6.dp))
-                ToggleRow(strings.sound, settings.soundEnabled, onSound)
-                ToggleRow(strings.vibration, settings.vibrationEnabled, onVibration)
+                ToggleRow(strings.sound, settings.soundEnabled) { onIntent(SettingsIntent.SetSound(it)) }
+                ToggleRow(strings.vibration, settings.vibrationEnabled) { onIntent(SettingsIntent.SetVibration(it)) }
             }
 
             SectionCard {
@@ -95,7 +115,7 @@ fun SettingsScreen(
                     LanguageRow(
                         language = option,
                         selected = option == settings.language,
-                        onClick = { onLanguage(option) }
+                        onClick = { onIntent(SettingsIntent.SelectLanguage(option)) }
                     )
                     if (option != Language.entries.last()) Spacer(Modifier.height(8.dp))
                 }
@@ -110,7 +130,7 @@ fun SettingsScreen(
                     options = Difficulty.entries,
                     selected = settings.difficulty,
                     label = { it.label(strings) },
-                    onSelect = onDifficulty
+                    onSelect = { onIntent(SettingsIntent.SelectDifficulty(it)) }
                 )
                 Spacer(Modifier.height(14.dp))
                 DifficultyDetails(strings, settings.difficulty)
@@ -141,7 +161,7 @@ private fun FieldLabel(text: String) {
     )
 }
 
-// ---------------------------------------------------------------------- mavzu
+// ---------------------------------------------------------------------- theme
 
 @Composable
 private fun ThemeRow(selected: ThemeId, strings: AppStrings, onTheme: (ThemeId) -> Unit) {
@@ -223,7 +243,7 @@ private fun ThemeChip(
     }
 }
 
-// ----------------------------------------------------------------- urg'u rangi
+// -------------------------------------------------------------- accent colour
 
 @Composable
 private fun AccentRow(selected: AccentId, onAccent: (AccentId) -> Unit) {
@@ -266,7 +286,7 @@ private fun AccentRow(selected: AccentId, onAccent: (AccentId) -> Unit) {
     }
 }
 
-// ------------------------------------------------------------------ o'chirgich
+// --------------------------------------------------------------------- toggle
 
 @Composable
 private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
@@ -299,7 +319,7 @@ private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean
     }
 }
 
-// ----------------------------------------------------------------------- til
+// ------------------------------------------------------------------- language
 
 @Composable
 private fun LanguageRow(language: Language, selected: Boolean, onClick: () -> Unit) {

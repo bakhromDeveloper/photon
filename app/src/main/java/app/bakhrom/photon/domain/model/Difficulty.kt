@@ -1,17 +1,17 @@
 package app.bakhrom.photon.domain.model
 
 /**
- * Qiyinlik maydon o'lchamiga, to'siqlar soniga, burilishlar zichligiga va
- * bosqichga beriladigan vaqtga ta'sir qiladi.
+ * Difficulty drives the board size, the number of blocks, how dense the turns
+ * are and how much time a level gets.
  */
 enum class Difficulty(
     val minSize: Int,
     val maxSize: Int,
-    /** Har necha bosqichda bitta to'siq qo'shiladi. */
+    /** One block is added every this many levels. */
     val blockStep: Int,
-    /** To'g'ri qismlarga qo'shimcha ko'rsatkich qo'yish ehtimoli. */
+    /** Chance of placing an extra pointer on a straight segment. */
     val straightChance: Double,
-    /** Vaqt = timeBaseSec + par * timePerParSec. */
+    /** Time = timeBaseSec + par * timePerParSec. */
     val timeBaseSec: Int,
     val timePerParSec: Float
 ) {

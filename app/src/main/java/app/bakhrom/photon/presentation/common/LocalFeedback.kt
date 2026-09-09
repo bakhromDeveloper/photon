@@ -5,8 +5,8 @@ import app.bakhrom.photon.domain.model.FeedbackCue
 import app.bakhrom.photon.domain.repository.FeedbackPlayer
 
 /**
- * Taqdimot qatlami uchun qulay o'ram: interfeys domainda, chaqiruvlar esa
- * composable lardan bir xil ko'rinishda bo'ladi.
+ * Handy wrapper for the presentation layer: the interface lives in the domain,
+ * while the call sites stay uniform across composables.
  */
 class FeedbackHandle(private val player: FeedbackPlayer?) {
     fun tap() = play(FeedbackCue.TAP)

@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-/** SharedPreferences ustidagi yagona past darajali qatlam. */
+/** The single low-level layer over SharedPreferences. */
 class PhotonPreferences(context: Context) {
 
     private val prefs: SharedPreferences =

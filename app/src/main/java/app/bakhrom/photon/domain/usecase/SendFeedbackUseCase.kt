@@ -9,10 +9,9 @@ import app.bakhrom.photon.domain.repository.SettingsRepository
 import kotlin.math.ceil
 
 /**
- * Murojaatni tayyorlaydi va kanalga uzatadi. Ketma-ket yuborishlar orasida
- * [FeedbackReport.COOLDOWN_SECONDS] tanaffus talab qilinadi; hisoblagich faqat
- * muvaffaqiyatli yuborishdan keyin yangilanadi, ya'ni xato bo'lsa foydalanuvchi
- * darhol qayta urina oladi.
+ * Builds a report and hands it to the channel. Consecutive sends must be
+ * [FeedbackReport.COOLDOWN_SECONDS] apart; the clock is only updated after a
+ * successful send, so after a failure the user can retry straight away.
  */
 class SendFeedbackUseCase(
     private val gateway: FeedbackGateway,
@@ -22,10 +21,10 @@ class SendFeedbackUseCase(
 ) {
     val isChannelReady: Boolean get() = gateway.isConfigured
 
-    /** Yuborishgacha qolgan soniyalar; 0 bo'lsa yuborish mumkin. */
+    /** Seconds left before the next send; 0 means it is allowed now. */
     fun cooldownSecondsLeft(): Int {
         val elapsed = now() - store.lastSentAt()
-        // Qurilma soati orqaga surilsa hisoblagichni qulf holatda qoldirmaymiz.
+        // Do not leave the counter locked if the device clock moves backwards.
         if (elapsed < 0) return 0
         val left = COOLDOWN_MS - elapsed
         return if (left <= 0) 0 else ceil(left / 1000.0).toInt()

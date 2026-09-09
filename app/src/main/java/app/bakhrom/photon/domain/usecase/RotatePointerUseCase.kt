@@ -4,8 +4,8 @@ import app.bakhrom.photon.domain.model.Cell
 import app.bakhrom.photon.domain.model.PieceType
 
 /**
- * Ko'rsatkichni soat yo'nalishi bo'yicha buradi. Katak ko'rsatkich bo'lmasa
- * null qaytadi - bu holda yurish hisoblanmaydi.
+ * Rotates a pointer clockwise. Returns null when the cell is not a pointer -
+ * in that case the tap does not count as a move.
  */
 class RotatePointerUseCase {
     operator fun invoke(cells: List<Cell>, index: Int): List<Cell>? {

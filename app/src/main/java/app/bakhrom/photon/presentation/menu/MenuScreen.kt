@@ -37,6 +37,7 @@ import app.bakhrom.photon.presentation.common.SectionCard
 import app.bakhrom.photon.presentation.common.drawLogo
 import app.bakhrom.photon.presentation.common.label
 import app.bakhrom.photon.presentation.common.screenBackground
+import app.bakhrom.photon.presentation.mvi.EffectHandler
 import app.bakhrom.photon.presentation.strings.AppStrings
 import app.bakhrom.photon.presentation.theme.GameColors
 
@@ -51,26 +52,25 @@ fun MenuRoute(
 ) {
     val viewModel: MenuViewModel = photonViewModel()
     val state by viewModel.state.collectAsState()
-    MenuScreen(
-        strings = strings,
-        state = state,
-        onPlay = { onPlay(state.lastLevel) },
-        onLevels = onLevels,
-        onRecords = onRecords,
-        onSettings = onSettings,
-        onAbout = onAbout
-    )
+
+    EffectHandler(viewModel.effects) { effect ->
+        when (effect) {
+            is MenuEffect.OpenGame -> onPlay(effect.level)
+            MenuEffect.OpenLevels -> onLevels()
+            MenuEffect.OpenRecords -> onRecords()
+            MenuEffect.OpenSettings -> onSettings()
+            MenuEffect.OpenAbout -> onAbout()
+        }
+    }
+
+    MenuScreen(strings = strings, state = state, onIntent = viewModel::onIntent)
 }
 
 @Composable
 fun MenuScreen(
     strings: AppStrings,
-    state: MenuUiState,
-    onPlay: () -> Unit,
-    onLevels: () -> Unit,
-    onRecords: () -> Unit,
-    onSettings: () -> Unit,
-    onAbout: () -> Unit
+    state: MenuState,
+    onIntent: (MenuIntent) -> Unit
 ) {
     val pulse by rememberInfiniteTransition(label = "menu").animateFloat(
         initialValue = 0.7f,
@@ -143,13 +143,25 @@ fun MenuScreen(
                 modifier = Modifier.widthIn(max = 340.dp)
             ) {
                 PrimaryButton(
-                    text = if (state.lastLevel > 1) strings.continueGame else strings.play,
-                    onClick = onPlay
+                    text = if (state.canContinue) strings.continueGame else strings.play,
+                    onClick = { onIntent(MenuIntent.Play) }
                 )
-                SecondaryButton(text = strings.levels, onClick = onLevels)
-                SecondaryButton(text = strings.records, onClick = onRecords)
-                SecondaryButton(text = strings.settings, onClick = onSettings)
-                SecondaryButton(text = strings.about, onClick = onAbout)
+                SecondaryButton(
+                    text = strings.levels,
+                    onClick = { onIntent(MenuIntent.OpenLevels) }
+                )
+                SecondaryButton(
+                    text = strings.records,
+                    onClick = { onIntent(MenuIntent.OpenRecords) }
+                )
+                SecondaryButton(
+                    text = strings.settings,
+                    onClick = { onIntent(MenuIntent.OpenSettings) }
+                )
+                SecondaryButton(
+                    text = strings.about,
+                    onClick = { onIntent(MenuIntent.OpenAbout) }
+                )
             }
         }
     }

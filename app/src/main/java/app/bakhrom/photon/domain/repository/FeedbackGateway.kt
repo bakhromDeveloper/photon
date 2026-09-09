@@ -4,11 +4,11 @@ import app.bakhrom.photon.domain.model.FeedbackReport
 import app.bakhrom.photon.domain.model.FeedbackResult
 
 /**
- * Murojaatni tashqi kanalga (masalan, Telegram botiga) uzatuvchi xizmat.
- * Domain qatlami transport tafsilotlarini bilmaydi.
+ * Delivers a report to an outside channel (a Telegram bot, for example).
+ * The domain layer knows nothing about the transport.
  */
 interface FeedbackGateway {
-    /** Kanal sozlanganmi — sozlanmagan bo'lsa UI faqat e-mail variantini ko'rsatadi. */
+    /** Whether the channel is configured - if not, the UI only offers e-mail. */
     val isConfigured: Boolean
 
     suspend fun send(report: FeedbackReport): FeedbackResult

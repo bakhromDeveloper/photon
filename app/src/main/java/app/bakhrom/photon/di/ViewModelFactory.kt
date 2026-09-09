@@ -15,9 +15,10 @@ import app.bakhrom.photon.presentation.game.GameViewModel
 import app.bakhrom.photon.presentation.levels.LevelsViewModel
 import app.bakhrom.photon.presentation.menu.MenuViewModel
 import app.bakhrom.photon.presentation.records.RecordsViewModel
+import app.bakhrom.photon.presentation.settings.SettingsViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-/** Konteynerdagi use-case larni ViewModel larga uzatadi. */
+/** Passes the use cases from the container into the view models. */
 class ViewModelFactory(
     private val container: AppContainer,
     private val gameArgs: GameArgs? = null
@@ -51,8 +52,15 @@ class ViewModelFactory(
                 resetRecords = container.resetRecords
             )
 
+            SettingsViewModel::class.java -> SettingsViewModel(
+                observeSettings = container.observeSettings,
+                updateSettings = container.updateSettings
+            )
+
             FeedbackViewModel::class.java -> FeedbackViewModel(
-                sendFeedback = container.sendFeedback
+                sendFeedback = container.sendFeedback,
+                supportEmail = container.supportEmail,
+                deviceSignature = container.feedbackSignature
             )
 
             GameViewModel::class.java -> {
@@ -76,7 +84,7 @@ class ViewModelFactory(
         } as T
 }
 
-/** Composable ichida konteynerga qulay kirish. */
+/** Convenient access to the container from inside a composable. */
 @Composable
 fun rememberAppContainer(): AppContainer {
     val context = LocalContext.current

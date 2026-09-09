@@ -69,6 +69,7 @@ import app.bakhrom.photon.presentation.common.drawStar
 import app.bakhrom.photon.presentation.common.drawSuccessCheck
 import app.bakhrom.photon.presentation.common.formatTime
 import app.bakhrom.photon.presentation.common.screenBackground
+import app.bakhrom.photon.presentation.mvi.EffectHandler
 import app.bakhrom.photon.presentation.strings.AppStrings
 import app.bakhrom.photon.presentation.theme.GameColors
 import kotlinx.coroutines.delay
@@ -88,36 +89,25 @@ fun GameRoute(
         gameArgs = ViewModelFactory.GameArgs(level, difficulty)
     )
     val state by viewModel.state.collectAsState()
-    val hinted by viewModel.hintedIndex.collectAsState()
 
-    LaunchedEffect(timerRunning) { viewModel.setTimerRunning(timerRunning) }
+    EffectHandler(viewModel.effects) { effect ->
+        when (effect) {
+            GameEffect.Exit -> onExit()
+        }
+    }
 
-    GameScreen(
-        strings = strings,
-        state = state,
-        hintedIndex = hinted,
-        onRotate = viewModel::rotate,
-        onHint = viewModel::hint,
-        onHintConsumed = viewModel::consumeHint,
-        onRestart = viewModel::restart,
-        onReplay = viewModel::replayLevel,
-        onNext = viewModel::nextLevel,
-        onExit = onExit
-    )
+    LaunchedEffect(timerRunning) {
+        viewModel.onIntent(GameIntent.SetTimerRunning(timerRunning))
+    }
+
+    GameScreen(strings = strings, state = state, onIntent = viewModel::onIntent)
 }
 
 @Composable
 fun GameScreen(
     strings: AppStrings,
-    state: GameUiState,
-    hintedIndex: Int?,
-    onRotate: (Int) -> Unit,
-    onHint: () -> Unit,
-    onHintConsumed: () -> Unit,
-    onRestart: () -> Unit,
-    onReplay: () -> Unit,
-    onNext: () -> Unit,
-    onExit: () -> Unit,
+    state: GameState,
+    onIntent: (GameIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
@@ -146,16 +136,16 @@ fun GameScreen(
         state.puzzle.start.map { Animatable(it.dir.angleDegrees) }
     }
 
-    // Maslahat ko'rsatilganda katakni to'g'ri burchakka olib boramiz.
-    LaunchedEffect(hintedIndex) {
-        val index = hintedIndex ?: return@LaunchedEffect
+    // When a hint fires, turn the cell to the correct angle.
+    LaunchedEffect(state.hintedIndex) {
+        val index = state.hintedIndex ?: return@LaunchedEffect
         rotations.getOrNull(index)?.turnTo(state.cells[index].dir.angleDegrees)
-        onHintConsumed()
+        onIntent(GameIntent.HintShown)
     }
 
     Box(modifier = modifier.screenBackground()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            GameHeader(state, strings, onExit)
+            GameHeader(state, strings) { onIntent(GameIntent.Exit) }
             TimeStrip(state.timeFraction)
 
             BoxWithConstraints(
@@ -176,7 +166,7 @@ fun GameScreen(
                         .pointerInput(geometry, state.epoch) {
                             detectTapGestures { offset ->
                                 val index = geometry.cellAt(offset) ?: return@detectTapGestures
-                                onRotate(index)
+                                onIntent(GameIntent.Rotate(index))
                                 scope.launch {
                                     rotations.getOrNull(index)?.let {
                                         it.animateTo(
@@ -220,12 +210,12 @@ fun GameScreen(
                 IconPill(
                     label = strings.restart,
                     icon = { drawRestartIcon(it) },
-                    onClick = onRestart
+                    onClick = { onIntent(GameIntent.Restart) }
                 )
                 IconPill(
                     label = strings.hint,
                     icon = { drawHintIcon(it) },
-                    onClick = onHint
+                    onClick = { onIntent(GameIntent.Hint) }
                 )
             }
         }
@@ -239,9 +229,9 @@ fun GameScreen(
                 strings = strings,
                 state = state,
                 pulse = pulse,
-                onNext = onNext,
-                onReplay = onReplay,
-                onExit = onExit
+                onNext = { onIntent(GameIntent.NextLevel) },
+                onReplay = { onIntent(GameIntent.Replay) },
+                onExit = { onIntent(GameIntent.Exit) }
             )
         }
 
@@ -254,17 +244,17 @@ fun GameScreen(
                 strings = strings,
                 level = state.level,
                 pulse = pulse,
-                onRetry = onRestart,
-                onExit = onExit
+                onRetry = { onIntent(GameIntent.Restart) },
+                onExit = { onIntent(GameIntent.Exit) }
             )
         }
     }
 }
 
-// ------------------------------------------------------------------- sarlavha
+// ------------------------------------------------------------------- header
 
 @Composable
-private fun GameHeader(state: GameUiState, strings: AppStrings, onExit: () -> Unit) {
+private fun GameHeader(state: GameState, strings: AppStrings, onExit: () -> Unit) {
     val urgent = state.timeFraction < 0.25f
     Row(
         modifier = Modifier
@@ -366,12 +356,12 @@ private fun TimeStrip(fraction: Float) {
     }
 }
 
-// -------------------------------------------------------------- g'alaba oynasi
+// ------------------------------------------------------------- victory card
 
 @Composable
 private fun WinOverlay(
     strings: AppStrings,
-    state: GameUiState,
+    state: GameState,
     pulse: Float,
     onNext: () -> Unit,
     onReplay: () -> Unit,
@@ -533,7 +523,7 @@ private fun OverlayCard(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
-/** Eng qisqa yo'nalish bo'yicha berilgan burchakka buriladi. */
+/** Turns to the given angle along the shortest path. */
 private suspend fun Animatable<Float, AnimationVector1D>.turnTo(target: Float) {
     var delta = (target - value) % 360f
     if (delta > 180f) delta -= 360f

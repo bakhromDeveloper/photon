@@ -1,7 +1,7 @@
 package app.bakhrom.photon.domain.model
 
-/** Mavzu identifikatori. Aniq ranglar taqdimot qatlamida joylashgan. */
+/** Theme identifier. The actual colours live in the presentation layer. */
 enum class ThemeId { MIDNIGHT, OBSIDIAN, DEEP_SEA, PLUM, EMBER }
 
-/** Urg'u rangi identifikatori. */
+/** Accent colour identifier. */
 enum class AccentId { MINT, CYAN, AZURE, VIOLET, MAGENTA, CORAL, AMBER, LIME }

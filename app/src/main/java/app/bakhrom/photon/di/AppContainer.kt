@@ -30,8 +30,8 @@ import app.bakhrom.photon.domain.usecase.TrackLevelStartUseCase
 import app.bakhrom.photon.domain.usecase.UpdateSettingsUseCase
 
 /**
- * Qo'lda yig'ilgan bog'liqliklar konteyneri. Ilova kichkina bo'lgani uchun
- * kutubxonasiz DI yetarli: har bir qatlam faqat interfeyslarni ko'radi.
+ * Hand-wired dependency container. The app is small enough that DI without a
+ * library is plenty: every layer only ever sees interfaces.
  */
 class AppContainer(context: Context) {
 
@@ -47,14 +47,14 @@ class AppContainer(context: Context) {
         androidVersion = Build.VERSION.RELEASE
     )
 
-    /** Bo'sh bo'lsa e-mail tugmasi ko'rsatilmaydi. */
+    /** When blank, the e-mail button is not shown. */
     val supportEmail: String = BuildConfig.SUPPORT_EMAIL
 
-    /** E-mail xatiga qo'shiladigan texnik ma'lumot. */
+    /** Technical details appended to the e-mail body. */
     val feedbackSignature: String =
         "${deviceInfo.model} / Android ${deviceInfo.androidVersion} / v${deviceInfo.appVersion}"
 
-    // Data qatlami
+    // Data layer
     private val puzzleGenerator: PuzzleGenerator = PathPuzzleGenerator()
     val settingsRepository: SettingsRepository = SettingsRepositoryImpl(preferences)
     val progressRepository: ProgressRepository = ProgressRepositoryImpl(preferences)
@@ -71,7 +71,7 @@ class AppContainer(context: Context) {
         storage = feedbackStorage
     )
 
-    // Domain qatlami
+    // Domain layer
     val generateLevel = GenerateLevelUseCase(puzzleGenerator)
     val traceBeam = TraceBeamUseCase()
     val rotatePointer = RotatePointerUseCase()

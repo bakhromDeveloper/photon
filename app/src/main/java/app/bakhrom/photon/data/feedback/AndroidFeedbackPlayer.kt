@@ -11,7 +11,7 @@ import app.bakhrom.photon.domain.model.FeedbackCue
 import app.bakhrom.photon.domain.repository.FeedbackPlayer
 import java.io.File
 
-/** SoundPool va Vibrator ustidagi [FeedbackPlayer] amalga oshirilishi. */
+/** [FeedbackPlayer] implementation on top of SoundPool and Vibrator. */
 class AndroidFeedbackPlayer(
     context: Context,
     soundEnabled: Boolean,

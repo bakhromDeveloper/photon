@@ -20,8 +20,8 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Butun maydon bitta kanvasda chiziladi: fon aurasi, shisha panel, uyalar,
- * nur va uning ichida oqayotgan energiya paketlari, so'ng bo'laklar.
+ * The whole board is drawn on a single canvas: background aura, glass panel,
+ * sockets, the beam with the energy packets flowing inside it, then the pieces.
  */
 fun DrawScope.drawBoard(
     geometry: BoardGeometry,
@@ -74,7 +74,7 @@ fun DrawScope.drawBoard(
     drawBulb(geometry, trace.bulbLit, pulse)
 }
 
-// ---------------------------------------------------------------- fon / panel
+// -------------------------------------------------------- background / panel
 
 private fun DrawScope.drawAura(geometry: BoardGeometry, progress: Float, pulse: Float) {
     val radius = geometry.gridSize * 1.05f
@@ -120,7 +120,7 @@ private fun DrawScope.drawPanel(geometry: BoardGeometry, solved: Boolean, pulse:
         style = Stroke(width = geometry.cell * 0.022f)
     )
 
-    // HUD uslubidagi burchak qavslar.
+    // HUD-style corner brackets.
     val armLength = geometry.cell * 0.55f
     val inset = geometry.panelCorner * 0.55f
     val stroke = geometry.cell * 0.035f
@@ -157,7 +157,7 @@ private fun DrawScope.drawPanel(geometry: BoardGeometry, solved: Boolean, pulse:
     }
 }
 
-// ---------------------------------------------------------------------- uyalar
+// ------------------------------------------------------------------ sockets
 
 private fun DrawScope.drawSocket(
     center: Offset,
@@ -199,7 +199,7 @@ private fun DrawScope.drawSocket(
         center = center
     )
 
-    // Yuqori-chapdagi nozik yorug'lik yoyi - uya hajmli ko'rinadi.
+    // Faint highlight arc at the top left - gives the socket some volume.
     drawArc(
         color = GameColors.SocketRim.copy(alpha = 0.9f),
         startAngle = 165f,
@@ -255,7 +255,7 @@ private fun DrawScope.drawBlock(center: Offset, cell: Float) {
     )
 }
 
-// ------------------------------------------------------------------ ko'rsatkich
+// ------------------------------------------------------------------ pointer
 
 private fun DrawScope.drawPointer(
     center: Offset,
@@ -305,7 +305,7 @@ private fun DrawScope.drawPointer(
     }
 }
 
-// ---------------------------------------------------------------------- nur
+// --------------------------------------------------------------------- beam
 
 private fun beamPoints(geometry: BoardGeometry, trace: BeamTrace): List<Offset> {
     val points = ArrayList<Offset>(trace.cells.size + 2)
@@ -357,7 +357,7 @@ private fun DrawScope.drawBeam(points: List<Offset>, cell: Float, pulse: Float, 
     )
 }
 
-/** Nur ichida manbadan oxirigacha oqib boradigan yorug' paketlar. */
+/** Bright packets flowing along the beam from the emitter to its end. */
 private fun DrawScope.drawPackets(points: List<Offset>, cell: Float, flow: Float) {
     if (points.size < 2) return
     val total = polylineLength(points)
@@ -402,14 +402,14 @@ private fun sampleAlong(points: List<Offset>, distance: Float): Offset? {
     return points.lastOrNull()
 }
 
-// ------------------------------------------------------------ emitter / lampochka
+// --------------------------------------------------------- emitter / bulb
 
 private fun DrawScope.drawEmitter(geometry: BoardGeometry, pulse: Float) {
     val center = geometry.emitterCenter
     val radius = geometry.emitterRadius
     val expand = (pulse - 0.78f) / 0.22f
 
-    // Tarqalayotgan halqa.
+    // Expanding ring.
     drawCircle(
         color = GameColors.Laser.copy(alpha = 0.28f * (1f - expand)),
         radius = radius * (1f + 0.45f * expand),
@@ -466,7 +466,7 @@ private fun DrawScope.drawBulb(geometry: BoardGeometry, lit: Boolean, pulse: Flo
             radius = radius * 2.4f,
             center = center
         )
-        // Nurlar.
+        // Rays.
         repeat(8) { i ->
             val angle = (i * 45f + 22.5f) * (Math.PI / 180f).toFloat()
             val dir = Offset(cos(angle), sin(angle))
@@ -503,7 +503,7 @@ private fun DrawScope.drawBulb(geometry: BoardGeometry, lit: Boolean, pulse: Flo
         center = glassCenter,
         style = Stroke(width = radius * 0.075f)
     )
-    // Sokol.
+    // Base.
     val neck = glassRadius * 0.55f
     drawLine(
         color = tint,
@@ -519,7 +519,7 @@ private fun DrawScope.drawBulb(geometry: BoardGeometry, lit: Boolean, pulse: Flo
         strokeWidth = radius * 0.065f,
         cap = StrokeCap.Round
     )
-    // Ip - zigzag spiral.
+    // Filament - a zigzag spiral.
     val filament = Path().apply {
         moveTo(glassCenter.x - glassRadius * 0.44f, glassCenter.y + glassRadius * 0.30f)
         lineTo(glassCenter.x - glassRadius * 0.22f, glassCenter.y - glassRadius * 0.34f)
