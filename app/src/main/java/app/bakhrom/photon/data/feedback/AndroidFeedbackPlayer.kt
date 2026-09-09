@@ -21,7 +21,8 @@ class AndroidFeedbackPlayer(
     private val appContext = context.applicationContext
 
     private val pool: SoundPool = SoundPool.Builder()
-        .setMaxStreams(4)
+        // The cues ring longer now, so more of them can be in the air at once.
+        .setMaxStreams(6)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
@@ -39,7 +40,9 @@ class AndroidFeedbackPlayer(
     init {
         runCatching {
             for (cue in FeedbackCue.entries) {
-                val file = File(appContext.cacheDir, "sfx_${cue.name.lowercase()}_v1.wav")
+                // The version in the name matters: it is what makes a device that
+                // already cached the old waveforms regenerate them after an update.
+                val file = File(appContext.cacheDir, "sfx_${cue.name.lowercase()}_v2.wav")
                 if (!file.exists() || file.length() < 64L) {
                     file.writeBytes(ToneSynthesizer.wavFor(cue))
                 }
@@ -51,8 +54,7 @@ class AndroidFeedbackPlayer(
     override fun play(cue: FeedbackCue) {
         if (soundOn) {
             soundIds[cue]?.let { id ->
-                val volume = volumeFor(cue)
-                runCatching { pool.play(id, volume, volume, 1, 0, 1f) }
+                runCatching { pool.play(id, VOLUME, VOLUME, 1, 0, 1f) }
             }
         }
         vibrateFor(cue)
@@ -65,12 +67,6 @@ class AndroidFeedbackPlayer(
 
     override fun release() {
         runCatching { pool.release() }
-    }
-
-    private fun volumeFor(cue: FeedbackCue) = when (cue) {
-        FeedbackCue.TAP -> 0.5f
-        FeedbackCue.ROTATE, FeedbackCue.CONNECT -> 0.8f
-        FeedbackCue.WIN, FeedbackCue.FAIL -> 1f
     }
 
     private fun vibrateFor(cue: FeedbackCue) {
@@ -118,4 +114,9 @@ class AndroidFeedbackPlayer(
             appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
     }.getOrNull()?.takeIf { it.hasVibrator() }
+
+    private companion object {
+        /** The balance between cues is set while synthesising, so playback is flat. */
+        const val VOLUME = 0.9f
+    }
 }
