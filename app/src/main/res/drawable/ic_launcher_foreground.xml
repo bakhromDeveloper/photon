@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+      Emitterdan pastga tushib, burchakda o'ngga buriladigan nur va uning uchidagi
+      ko'rsatkich. Kompozitsiya markazi (54,53), hammasi xavfsiz zonada.
+    -->
+
+    <!-- Nurning tashqi halosi -->
+    <path
+        android:pathData="M34,37 L34,65 L62,65"
+        android:strokeColor="#2E25F58C"
+        android:strokeWidth="26"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- O'rta qatlam -->
+    <path
+        android:pathData="M34,37 L34,65 L62,65"
+        android:strokeColor="#8025F58C"
+        android:strokeWidth="13"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Yorqin yadro -->
+    <path
+        android:pathData="M34,37 L34,65 L62,65"
+        android:strokeColor="#F2FFFDF6"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Ko'rsatkich halosi -->
+    <path
+        android:pathData="M82,65 L60,52 L66,65 L60,78 z"
+        android:strokeColor="#3325F58C"
+        android:strokeWidth="15"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round" />
+
+    <!-- Ko'rsatkich -->
+    <path
+        android:pathData="M82,65 L60,52 L66,65 L60,78 z"
+        android:fillColor="#25F58C"
+        android:strokeColor="#25F58C"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round" />
+
+    <!-- Emitter halqasi -->
+    <path
+        android:pathData="M34,37 m-8.5,0 a8.5,8.5 0 1,0 17,0 a8.5,8.5 0 1,0 -17,0"
+        android:strokeColor="#25F58C"
+        android:strokeWidth="4.5" />
+
+    <!-- Burilish tuguni -->
+    <path
+        android:pathData="M34,65 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"
+        android:fillColor="#FFFFFF" />
+</vector>

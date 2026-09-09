@@ -1,0 +1,4 @@
+<resources>
+    <!-- Launcher yorlig'i. Ilova ichidagi barcha matnlar core/Language.kt da. -->
+    <string name="app_name">Photon</string>
+</resources>
