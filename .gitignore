@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Imzo kalitlari
+/keystore/
+*.jks
+*.keystore

@@ -37,11 +37,35 @@ android {
         buildConfigField("String", "SUPPORT_EMAIL", "\"${secret("support.email")}\"")
     }
 
+    /**
+     * Release imzosi ham `local.properties` dan o'qiladi (git ga tushmaydi).
+     * Kalit topilmasa release imzosiz yig'iladi va build to'xtamaydi.
+     */
+    signingConfigs {
+        create("Photon Release") {
+            val store = rootProject.file(
+                secret("release.storeFile").ifEmpty { "keystore/photon-release.jks" }
+            )
+            val storePw = secret("release.storePassword")
+            if (store.exists() && storePw.isNotEmpty()) {
+                storeFile = store
+                storePassword = storePw
+                keyAlias = secret("release.keyAlias").ifEmpty { "photon" }
+                keyPassword = secret("release.keyPassword").ifEmpty { storePw }
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             optimization {
                 enable = false
             }
+            signingConfig = signingConfigs.getByName("Photon Release").takeIf { it.storeFile != null }
         }
     }
     compileOptions {
