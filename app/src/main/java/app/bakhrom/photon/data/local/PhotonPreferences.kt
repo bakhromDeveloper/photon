@@ -22,6 +22,12 @@ class PhotonPreferences(context: Context) {
 
     fun putInt(key: String, value: Int) = prefs.edit { putInt(key, value) }
 
+    fun getLong(key: String, default: Long): Long = prefs.getLong(key, default)
+
+    fun putLong(key: String, value: Long) = prefs.edit { putLong(key, value) }
+
+    fun remove(vararg keys: String) = prefs.edit { keys.forEach(::remove) }
+
     fun edit(block: SharedPreferences.Editor.() -> Unit) = prefs.edit(action = block)
 
     private companion object {

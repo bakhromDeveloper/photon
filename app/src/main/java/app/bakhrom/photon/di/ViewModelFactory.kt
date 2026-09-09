@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.bakhrom.photon.PhotonApplication
 import app.bakhrom.photon.domain.model.Difficulty
 import app.bakhrom.photon.presentation.app.AppViewModel
+import app.bakhrom.photon.presentation.feedback.FeedbackViewModel
 import app.bakhrom.photon.presentation.game.GameViewModel
 import app.bakhrom.photon.presentation.levels.LevelsViewModel
 import app.bakhrom.photon.presentation.menu.MenuViewModel
@@ -48,6 +49,10 @@ class ViewModelFactory(
                 observeProgress = container.observeProgress,
                 updateSettings = container.updateSettings,
                 resetRecords = container.resetRecords
+            )
+
+            FeedbackViewModel::class.java -> FeedbackViewModel(
+                sendFeedback = container.sendFeedback
             )
 
             GameViewModel::class.java -> {

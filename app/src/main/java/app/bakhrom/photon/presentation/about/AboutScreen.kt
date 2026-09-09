@@ -50,7 +50,8 @@ import androidx.compose.ui.unit.sp
 fun AboutScreen(
     strings: AppStrings,
     versionName: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onFeedback: () -> Unit
 ) {
     ScreenScaffold(title = strings.about, onBack = onBack) {
         Column(
@@ -115,6 +116,24 @@ fun AboutScreen(
                         RuleRow(number = index + 1, text = rule)
                         if (index < 3) Spacer(Modifier.height(12.dp))
                     }
+            }
+
+            SectionCard {
+                Text(
+                    text = strings.feedbackTitle,
+                    color = GameColors.TextPrimary,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = strings.feedbackIntro,
+                    color = GameColors.TextDim,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
+                )
+                Spacer(Modifier.height(16.dp))
+                PrimaryButton(text = strings.feedback, onClick = onFeedback)
             }
 
             Text(

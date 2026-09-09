@@ -1,7 +1,20 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+/**
+ * Maxfiy sozlamalar `local.properties` da turadi (bu fayl git ga tushmaydi).
+ * Kalit topilmasa bo'sh qiymat qaytadi va ilova shu kanalni yashiradi.
+ */
+val secrets = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun secret(key: String): String = (secrets.getProperty(key) ?: "").trim()
 
 android {
     namespace = "app.bakhrom.photon"
@@ -17,6 +30,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Fikr-mulohaza kanallari
+        buildConfigField("String", "TELEGRAM_BOT_TOKEN", "\"${secret("telegram.botToken")}\"")
+        buildConfigField("String", "TELEGRAM_CHAT_ID", "\"${secret("telegram.chatId")}\"")
+        buildConfigField("String", "SUPPORT_EMAIL", "\"${secret("support.email")}\"")
     }
 
     buildTypes {
@@ -32,6 +50,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

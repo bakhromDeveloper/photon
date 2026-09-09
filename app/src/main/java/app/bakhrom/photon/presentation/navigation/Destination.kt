@@ -8,6 +8,11 @@ sealed interface Destination {
     data object Settings : Destination
     data object About : Destination
 
+    /** [token] ekranga har kirganda formani toza holatda ochadi. */
+    data class Feedback(val token: Int) : Destination {
+        val sessionKey: String get() = "feedback_$token"
+    }
+
     /** [token] har safar yangi o'yin sessiyasini ajratadi. */
     data class Game(val level: Int, val token: Int) : Destination {
         val sessionKey: String get() = "game_${level}_$token"

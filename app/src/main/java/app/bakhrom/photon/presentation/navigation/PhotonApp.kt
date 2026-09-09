@@ -22,6 +22,7 @@ import app.bakhrom.photon.presentation.app.AppViewModel
 import app.bakhrom.photon.presentation.app.LanguageGate
 import app.bakhrom.photon.presentation.common.FeedbackHandle
 import app.bakhrom.photon.presentation.common.LocalFeedback
+import app.bakhrom.photon.presentation.feedback.FeedbackRoute
 import app.bakhrom.photon.presentation.game.GameRoute
 import app.bakhrom.photon.presentation.levels.LevelsRoute
 import app.bakhrom.photon.presentation.menu.MenuRoute
@@ -51,6 +52,7 @@ fun PhotonApp(
 
     val backStack = remember { mutableStateListOf<Destination>(Destination.Menu) }
     var gameToken by remember { mutableIntStateOf(0) }
+    var feedbackToken by remember { mutableIntStateOf(0) }
     val current = backStack.last()
 
     fun pop() {
@@ -64,6 +66,11 @@ fun PhotonApp(
     fun openGame(level: Int) {
         gameToken++
         backStack.add(Destination.Game(level, gameToken))
+    }
+
+    fun openFeedback() {
+        feedbackToken++
+        backStack.add(Destination.Feedback(feedbackToken))
     }
 
     BackHandler { pop() }
@@ -122,6 +129,13 @@ fun PhotonApp(
                     Destination.About -> AboutScreen(
                         strings = strings,
                         versionName = versionName,
+                        onBack = { pop() },
+                        onFeedback = { openFeedback() }
+                    )
+
+                    is Destination.Feedback -> FeedbackRoute(
+                        strings = strings,
+                        sessionKey = destination.sessionKey,
                         onBack = { pop() }
                     )
 
