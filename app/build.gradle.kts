@@ -17,13 +17,13 @@ val secrets = Properties().apply {
 fun secret(key: String): String = (secrets.getProperty(key) ?: "").trim()
 
 android {
-    namespace = "app.bakhrom.photon"
+    namespace = "uz.bakhrom.photon"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "app.bakhrom.photon"
+        applicationId = "uz.bakhrom.photon"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

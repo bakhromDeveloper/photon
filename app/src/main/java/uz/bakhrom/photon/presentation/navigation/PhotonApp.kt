@@ -1,0 +1,147 @@
+package uz.bakhrom.photon.presentation.navigation
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import uz.bakhrom.photon.di.photonViewModel
+import uz.bakhrom.photon.di.rememberAppContainer
+import uz.bakhrom.photon.presentation.about.AboutScreen
+import uz.bakhrom.photon.presentation.app.AppViewModel
+import uz.bakhrom.photon.presentation.app.LanguageGate
+import uz.bakhrom.photon.presentation.common.FeedbackHandle
+import uz.bakhrom.photon.presentation.common.LocalFeedback
+import uz.bakhrom.photon.presentation.feedback.FeedbackRoute
+import uz.bakhrom.photon.presentation.game.GameRoute
+import uz.bakhrom.photon.presentation.levels.LevelsRoute
+import uz.bakhrom.photon.presentation.menu.MenuRoute
+import uz.bakhrom.photon.presentation.records.RecordsRoute
+import uz.bakhrom.photon.presentation.settings.SettingsRoute
+import uz.bakhrom.photon.presentation.strings.LocalStrings
+import uz.bakhrom.photon.presentation.strings.stringsFor
+import uz.bakhrom.photon.presentation.theme.GameColors
+import uz.bakhrom.photon.presentation.theme.Palettes
+
+@Composable
+fun PhotonApp(
+    versionName: String,
+    resumed: Boolean,
+    onFinish: () -> Unit
+) {
+    val container = rememberAppContainer()
+    val appViewModel: AppViewModel = photonViewModel()
+    val appState by appViewModel.state.collectAsState()
+    val settings = appState.settings
+    val strings = remember(settings.language) { stringsFor(settings.language) }
+    val feedback = remember(container) { FeedbackHandle(container.feedbackPlayer) }
+
+    // The global palette is refreshed whenever the theme changes.
+    LaunchedEffect(settings.themeId, settings.accentId) {
+        GameColors.apply(Palettes.resolve(settings.themeId, settings.accentId))
+    }
+
+    val backStack = remember { mutableStateListOf<Destination>(Destination.Menu) }
+    var gameToken by remember { mutableIntStateOf(0) }
+    var feedbackToken by remember { mutableIntStateOf(0) }
+    val current = backStack.last()
+
+    fun pop() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) else onFinish()
+    }
+
+    fun popToMenu() {
+        while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    }
+
+    fun openGame(level: Int) {
+        gameToken++
+        backStack.add(Destination.Game(level, gameToken))
+    }
+
+    fun openFeedback() {
+        feedbackToken++
+        backStack.add(Destination.Feedback(feedbackToken))
+    }
+
+    BackHandler { pop() }
+
+    CompositionLocalProvider(
+        LocalStrings provides strings,
+        LocalFeedback provides feedback
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = GameColors.BgTop
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                if (!settings.languageChosen) {
+                    LanguageGate(
+                        language = settings.language,
+                        onIntent = appViewModel::onIntent
+                    )
+                    return@Box
+                }
+
+                when (val destination = current) {
+                    Destination.Menu -> MenuRoute(
+                        strings = strings,
+                        onPlay = { level -> openGame(level) },
+                        onLevels = { backStack.add(Destination.Levels) },
+                        onRecords = { backStack.add(Destination.Records) },
+                        onSettings = { backStack.add(Destination.Settings) },
+                        onAbout = { backStack.add(Destination.About) }
+                    )
+
+                    Destination.Levels -> LevelsRoute(
+                        strings = strings,
+                        onBack = { pop() },
+                        onPlayLevel = { level -> openGame(level) }
+                    )
+
+                    Destination.Records -> RecordsRoute(
+                        strings = strings,
+                        onBack = { pop() }
+                    )
+
+                    Destination.Settings -> SettingsRoute(
+                        strings = strings,
+                        onBack = { pop() }
+                    )
+
+                    Destination.About -> AboutScreen(
+                        strings = strings,
+                        versionName = versionName,
+                        onBack = { pop() },
+                        onFeedback = { openFeedback() }
+                    )
+
+                    is Destination.Feedback -> FeedbackRoute(
+                        strings = strings,
+                        sessionKey = destination.sessionKey,
+                        onBack = { pop() }
+                    )
+
+                    is Destination.Game -> GameRoute(
+                        strings = strings,
+                        level = destination.level,
+                        difficulty = settings.difficulty,
+                        sessionKey = destination.sessionKey,
+                        timerRunning = resumed,
+                        onExit = { popToMenu() }
+                    )
+                }
+            }
+        }
+    }
+}
